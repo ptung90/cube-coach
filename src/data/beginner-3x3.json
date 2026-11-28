@@ -26,6 +26,14 @@
               "white-edges"
             ]
           },
+          "goalShow": {
+            "setup": "F2 R2 B2 L2",
+            "focus": {
+              "regular": [
+                "white-edges"
+              ]
+            }
+          },
           "cases": [
             {
               "id": "middle",
@@ -67,6 +75,14 @@
             "pieces": [
               "white-edges"
             ]
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges"
+              ]
+            },
+            "view": "bottom"
           },
           "cases": [
             {
@@ -115,6 +131,15 @@
               "white-edges",
               "white-corners"
             ]
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners"
+              ]
+            },
+            "view": "bottom"
           },
           "cases": [
             {
@@ -201,6 +226,16 @@
               "middle-edges"
             ]
           },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges"
+              ]
+            },
+            "view": "bottom"
+          },
           "cases": [
             {
               "id": "right",
@@ -256,6 +291,18 @@
               "yellow-edges"
             ]
           },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges"
+              ],
+              "topOnly": [
+                "yellow-edges"
+              ]
+            }
+          },
           "cases": [
             {
               "id": "dot",
@@ -304,6 +351,16 @@
             ],
             "allowAUF": true
           },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges",
+                "yellow-edges"
+              ]
+            }
+          },
           "cases": [
             {
               "id": "adjacent",
@@ -343,6 +400,18 @@
             "pieces": [
               "yellow-corners"
             ]
+          },
+          "goalShow": {
+            "setup": "U D' R' D R D' R' D R D' R' D R D' R' D R U' D' R' D R D' R' D R",
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges",
+                "yellow-edges",
+                "yellow-corners"
+              ]
+            }
           },
           "cases": [
             {
@@ -388,6 +457,17 @@
               "yellow-edges",
               "yellow-corners"
             ]
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges",
+                "yellow-edges",
+                "yellow-corners"
+              ]
+            }
           },
           "cases": [
             {

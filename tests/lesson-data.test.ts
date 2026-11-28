@@ -108,3 +108,34 @@ test("adjacent yellow edges: hold text says to turn the whole cube", () => {
   const c = lesson.layers[2].steps.find((s) => s.id === "yellow-edges")!.cases.find((c) => c.id === "adjacent")!;
   expect(c.hold).toMatch(/cả khối/);
 });
+
+describe("goal pictures", () => {
+  const steps = lesson.layers.flatMap((l) => l.steps);
+  const shownOf = (s: Step) => resolvePieces([...s.goalShow.focus.regular, ...(s.goalShow.focus.topOnly ?? [])]);
+  test.each(steps.map((s) => [s.id, s] as const))("%s: picture meets the step goal", async (_id, s) => {
+    expect(await meets(await applyFromStart(s.goalShow.setup ?? ""), s.goal)).toBe(true);
+  });
+  test.each(steps.map((s) => [s.id, s] as const))("%s: every goal piece is coloured", (_id, s) => {
+    const shown = shownOf(s);
+    for (const p of resolvePieces(s.goal.pieces)) expect(shown).toContainEqual(p);
+  });
+  test("pieces finished in earlier steps stay coloured (cumulative)", () => {
+    for (let i = 1; i < steps.length; i++) {
+      const before = resolvePieces(steps[i - 1].goalShow.focus.regular);
+      const now = shownOf(steps[i]);
+      for (const p of before) expect(now).toContainEqual(p);
+    }
+  });
+  test("yellow corners placed but not yet twisted", async () => {
+    const s = steps.find((x) => x.id === "yellow-corners-place")!;
+    const p = await applyFromStart(s.goalShow.setup ?? "");
+    expect(await meets(p, { kind: "solved", pieces: ["yellow-corners"] })).toBe(false);
+    // Everything else in the picture is finished.
+    const rest = ["white-edges", "white-corners", "middle-edges", "yellow-edges"] as const;
+    expect(await meets(p, { kind: "solved", pieces: [...rest] })).toBe(true);
+  });
+  test("white steps are seen from below, the rest from above", () => {
+    const bottom = steps.filter((s) => s.goalShow.view === "bottom").map((s) => s.id);
+    expect(bottom).toEqual(["white-cross", "white-corners", "middle-edges"]);
+  });
+});

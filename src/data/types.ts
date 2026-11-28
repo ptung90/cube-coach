@@ -13,6 +13,8 @@ export type Step = {
   focus: Focus;
   keep: PieceSelector[];
   goal: Goal;
+  /** The "🎯 Xong bước này" picture: what the cube looks like once the step is done. */
+  goalShow: { setup?: string; focus: Focus; view?: "top" | "bottom" };
   cases: Case[];
 };
 export type Case = {

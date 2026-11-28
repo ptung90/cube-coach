@@ -7,8 +7,11 @@ export const VIEW = { latitude: 30, longitude: 30 };
 /** Thumbnails look more from above so the top pattern is easy to recognise. */
 const THUMB_VIEW = { latitude: 50, longitude: 30, distance: 5.2, latitudeLimit: 70 };
 
+/** "bottom": look from below, to see the white face (it is held at the bottom). */
+export type ThumbView = "top" | "bottom";
+
 /** Small static cube showing `setup` with only the focus pieces coloured. */
-export function createThumb(setup: string, focus: Focus): TwistyPlayer {
+export function createThumb(setup: string, focus: Focus, view: ThumbView = "top"): TwistyPlayer {
   const p = new TwistyPlayer({
     puzzle: "3x3x3",
     experimentalSetupAlg: `${ORIENT} ${setup}`.trim(),
@@ -17,7 +20,7 @@ export function createThumb(setup: string, focus: Focus): TwistyPlayer {
     background: "none",
     hintFacelets: "none",
     experimentalDragInput: "none",
-    cameraLatitude: THUMB_VIEW.latitude,
+    cameraLatitude: view === "bottom" ? -THUMB_VIEW.latitude : THUMB_VIEW.latitude,
     cameraLongitude: THUMB_VIEW.longitude,
     cameraDistance: THUMB_VIEW.distance,
     cameraLatitudeLimit: THUMB_VIEW.latitudeLimit,
