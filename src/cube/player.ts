@@ -4,6 +4,11 @@ import { buildMask, type Focus } from "./mask";
 import { parseAlg, type Move } from "./moves";
 import { createCaseController, type CaseController } from "./controller";
 import { VIEW } from "./thumb";
+import { addMirrors } from "./mirrors";
+
+/** cubing.js default camera distance, and the one used while mirrors are shown. */
+const DEFAULT_DISTANCE = 6;
+const MIRROR_DISTANCE = 8.5;
 
 export type CasePlayer = CaseController & { moves: Move[]; resetView(): void; setMirror(on: boolean): void };
 
@@ -19,7 +24,7 @@ export function mountCasePlayer(host: HTMLElement, opts: { setup: string; alg: s
     background: "none",
     hintFacelets: "none",
     // Mirror: a second cube seen from behind shows the back, left and bottom faces.
-    backView: opts.mirror ? "side-by-side" : "none",
+    backView: "none",
     tempoScale: 1,
     cameraLatitude: VIEW.latitude,
     cameraLongitude: VIEW.longitude,
@@ -29,6 +34,23 @@ export function mountCasePlayer(host: HTMLElement, opts: { setup: string; alg: s
     buildMask(opts.focus);
   player.className = "case-cube";
   host.append(player);
+
+  // Mirrors: real reflecting walls behind, left of and below the cube.
+  let removeMirrors: (() => void) | null = null;
+  let mirrorWanted = opts.mirror;
+  const applyMirror = async () => {
+    // Step back a little so the mirrors fit in the view.
+    player.cameraDistance = mirrorWanted ? MIRROR_DISTANCE : DEFAULT_DISTANCE;
+    if (mirrorWanted && !removeMirrors) {
+      const remove = await addMirrors(player);
+      if (mirrorWanted && !removeMirrors) removeMirrors = remove;
+      else remove();
+    } else if (!mirrorWanted && removeMirrors) {
+      removeMirrors();
+      removeMirrors = null;
+    }
+  };
+  void applyMirror();
 
   let nudge = 0;
   const resetView = () => {
@@ -53,7 +75,8 @@ export function mountCasePlayer(host: HTMLElement, opts: { setup: string; alg: s
     moves,
     resetView,
     setMirror(on) {
-      player.backView = on ? "side-by-side" : "none";
+      mirrorWanted = on;
+      void applyMirror();
     },
     destroy() {
       controller.destroy();
