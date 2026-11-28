@@ -43,7 +43,7 @@ export function renderChildren(root: HTMLElement, deps: Deps) {
           const child = deps.store.addChild(name, avatar, birthYear);
           rerender();
           // Let the new person pick their own picture, then start with "Làm quen".
-          openEditPerson(deps, child, () => deps.navigate({ name: "intro", childId: child.id, card: 1 }));
+          openEditPerson(deps, child, () => deps.navigate({ name: "intro", childId: child.id, card: 1 }), { isNew: true });
         },
       },
       el("span", { class: "kid-avatar" }, "＋"),

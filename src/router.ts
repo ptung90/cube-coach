@@ -27,7 +27,7 @@ export function toHash(r: Route): string {
   }
 }
 
-const INTRO_RE = /^#\/c\/([^/]+)\/intro\/([^/]*)$/;
+const INTRO_RE = /^#\/c\/([^/]+)\/intro(?:\/([^/]*))?\/?$/;
 const RE = /^#\/c\/([^/]+)(?:\/l\/([^/]+)(?:\/s\/([^/]+)(?:\/k\/([^/]+))?)?)?$/;
 
 export function parseHash(hash: string): Route {
@@ -35,7 +35,7 @@ export function parseHash(hash: string): Route {
   const intro = INTRO_RE.exec(hash);
   if (intro) {
     try {
-      return { name: "intro", childId: decodeURIComponent(intro[1]), card: Number(intro[2]) };
+      return { name: "intro", childId: decodeURIComponent(intro[1]), card: Number(intro[2] ?? "") };
     } catch {
       return { name: "children" };
     }

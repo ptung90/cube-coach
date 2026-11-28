@@ -215,6 +215,8 @@ button.intro-thumb { background: var(--bg, transparent); box-shadow: var(--shado
 .intro-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
 .intro-nav .pill { font-size: 22px; padding: 14px 20px; }
 .intro-nav .pill:disabled { opacity: 0.35; }
-.intro-dots { display: flex; gap: 8px; }
-.intro-dot { width: 16px; height: 16px; border-radius: 50%; background: var(--line); padding: 0; }
-.intro-dot.on { background: var(--accent); }
+.intro-dots { display: flex; gap: 0; }
+/* 16 px dot drawn inside a 44 px tap target */
+.intro-dot { width: 44px; height: 44px; padding: 0; background: none; display: grid; place-items: center; }
+.intro-dot::after { content: ""; width: 16px; height: 16px; border-radius: 50%; background: var(--line); }
+.intro-dot.on::after { background: var(--accent); }

@@ -78,3 +78,9 @@ describe("intro route", () => {
     expect(resolveRoute({ name: "intro", childId: "gone", card: 2 }, store, lesson)).toEqual({ name: "children" });
   });
 });
+
+test("intro hash without a card number or with a trailing slash still opens the intro", () => {
+  expect(parseHash("#/c/a1/intro")).toMatchObject({ name: "intro", childId: "a1" });
+  expect(parseHash("#/c/a1/intro/")).toMatchObject({ name: "intro", childId: "a1" });
+  expect(parseHash("#/c/a1/intro/2/")).toEqual({ name: "intro", childId: "a1", card: 2 });
+});

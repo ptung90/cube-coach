@@ -11,7 +11,7 @@ export const AVATARS = [
 ];
 
 /** Full-screen sheet to pick an avatar and fix name / birth year. */
-export function openEditPerson(deps: Deps, child: Child, onDone: () => void): void {
+export function openEditPerson(deps: Deps, child: Child, onDone: () => void, opts: { isNew?: boolean } = {}): void {
   let avatar = child.avatar;
   const preview = el("span", { class: "edit-preview" }, avatar);
 
@@ -80,5 +80,5 @@ export function openEditPerson(deps: Deps, child: Child, onDone: () => void): vo
     if (e.target === overlay) close();
   });
   document.body.append(overlay);
-  deps.speech.speak(pickAvatar(child));
+  if (opts.isNew) deps.speech.speak(pickAvatar(child));
 }

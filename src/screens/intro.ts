@@ -65,6 +65,8 @@ export function renderIntro(root: HTMLElement, deps: Deps, childId: string, card
   } else if (card === 2) {
     const p = bigCube(ALL);
     const replay = () => {
+      if (timer) clearTimeout(timer); // a tap replaces the automatic start
+      timer = null;
       p.reset();
       void p.play(SHOW_ALG);
     };
