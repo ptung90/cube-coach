@@ -1,5 +1,21 @@
 import { el, header, type Deps } from "../ui";
 
+/** 0.2 s of silence as a WAV data URL (8 kHz, 8-bit mono). */
+function silentWavUrl(): string {
+  const n = 1600;
+  const bytes = new Uint8Array(44 + n);
+  const dv = new DataView(bytes.buffer);
+  const str = (o: number, s: string) => [...s].forEach((ch, i) => (bytes[o + i] = ch.charCodeAt(0)));
+  str(0, "RIFF"); dv.setUint32(4, 36 + n, true); str(8, "WAVE");
+  str(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, 8000, true); dv.setUint32(28, 8000, true); dv.setUint16(32, 1, true); dv.setUint16(34, 8, true);
+  str(36, "data"); dv.setUint32(40, n, true);
+  bytes.fill(128, 44); // 8-bit PCM silence
+  let bin = "";
+  bytes.forEach((b) => (bin += String.fromCharCode(b)));
+  return `data:audio/wav;base64,${btoa(bin)}`;
+}
+
 /**
  * Voice check page (#/debug): shows what the device reports and lets the parent try
  * several ways of speaking, each inside a real tap, logging start/end/error events.
@@ -127,6 +143,20 @@ export function renderDebug(root: HTMLElement, deps: Deps) {
             setTimeout(() => deps.speech.speak("Thử nghiệm số tám, giống app sau một giây"), 1000);
           },
         }, "8. Giống app, sau 1 giây"),
+        // 9–10: try to get past the iPad silent mode (media-style audio session).
+        tryIt("9. Bỏ qua chế độ im lặng (audioSession)", "Thử nghiệm số chín", (u) => {
+          u.lang = "vi-VN";
+        }, () => {
+          const s = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+          add(`9: navigator.audioSession ${s ? `có (đang là "${s.type}")` : "KHÔNG có"}`);
+          if (s) s.type = "playback";
+        }),
+        tryIt("10. Phát âm thanh rỗng rồi đọc", "Thử nghiệm số mười", (u) => {
+          u.lang = "vi-VN";
+        }, () => {
+          const a = new Audio(silentWavUrl());
+          a.play().then(() => add("10: phát âm thanh rỗng OK"), (e) => add(`10: không phát được âm thanh rỗng: ${String(e)}`));
+        }),
       ),
       info,
       log,
