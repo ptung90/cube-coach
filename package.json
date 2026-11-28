@@ -7,7 +7,8 @@
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",
-    "test": "vitest run"
+    "test": "vitest run",
+    "voice": "node scripts/voice-list.mjs && python scripts/voice-record.py"
   },
   "dependencies": {
     "cubing": "0.66.1"

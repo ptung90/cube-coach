@@ -51,15 +51,11 @@ export function renderChildren(root: HTMLElement, deps: Deps) {
   );
   // Small status line so a silent device can be diagnosed at a glance.
   const voiceInfo = el("p", { class: "voice-info" });
-  void deps.speech.available().then(() => {
+  void deps.speech.available().then((ok) => {
     const d = deps.speech.diagnostics();
-    voiceInfo.textContent = !d.supported
-      ? "Trình duyệt này không hỗ trợ giọng đọc."
-      : d.viVoice
-        ? `Giọng đọc: ${d.viVoice} ✓${d.enabled ? "" : " (đang tắt 🔇)"}. Không nghe thấy? Kiểm tra iPad có đang ở chế độ im lặng không.`
-        : d.voices === 0
-          ? "Giọng đọc: chưa thấy danh sách giọng, sẽ thử đọc tiếng Việt."
-          : `Máy này chưa có giọng tiếng Việt (${d.voices} giọng khác).`;
+    voiceInfo.textContent = ok
+      ? `Giọng đọc: ${d.clips} câu thu sẵn ✓${d.enabled ? "" : " (đang tắt 🔇)"}. Không nghe thấy? Tăng âm lượng iPad.`
+      : "Trình duyệt này không phát được âm thanh.";
     voiceInfo.append(" ", el("a", { href: "#/debug" }, "Kiểm tra giọng đọc ›"));
   });
   root.replaceChildren(header("Ai học hôm nay?", null, rightSide(deps)), el("main", { class: "page" }, list, voiceInfo));

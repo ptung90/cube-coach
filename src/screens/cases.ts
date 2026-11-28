@@ -2,9 +2,9 @@ import { el, header, rightSide, findChild, type Deps } from "../ui";
 import { findLayer, findStep, caseSetup, caseKey } from "../data/lesson";
 import { createThumb } from "../cube/thumb";
 import { youSay } from "../address";
+import { SIDE_COLORS_NOTE, stepIntro } from "../voice/phrases";
 
-/** {you} is filled with "con" or "bạn" depending on who is learning. */
-export const SIDE_COLORS_NOTE = "Màu có thể khác — {you} xem mảnh này trùng màu tâm nào.";
+export { SIDE_COLORS_NOTE };
 
 export function renderCases(root: HTMLElement, deps: Deps, childId: string, layerId: string, stepId: string) {
   const layer = findLayer(layerId)!;
@@ -34,5 +34,5 @@ export function renderCases(root: HTMLElement, deps: Deps, childId: string, laye
       el("div", { class: "tiles" }, ...tiles),
     ),
   );
-  deps.speech.speak(step.say + (step.sideColors ? " " + sideNote : ""));
+  deps.speech.speak(stepIntro(step, child));
 }

@@ -1,6 +1,7 @@
 import type { Route } from "./router";
 import type { Child, Store } from "./store";
 import type { Speech } from "./speech";
+import { SOUND_ON } from "./voice/phrases";
 
 export type Deps = { store: Store; speech: Speech; navigate(r: Route): void };
 /** A screen renders into root and may return a cleanup function. */
@@ -49,7 +50,7 @@ export function soundToggle(deps: Deps): HTMLElement {
     deps.speech.setEnabled(on);
     if (on) {
       deps.speech.unlock(); // we are inside a tap: best moment for Safari
-      deps.speech.speak("Đã bật âm thanh");
+      deps.speech.speak(SOUND_ON);
     }
     paint();
   };

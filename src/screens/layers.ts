@@ -1,5 +1,5 @@
 import { el, header, stars, rightSide, type Deps } from "../ui";
-import { youSay } from "../address";
+import { layersHello } from "../voice/phrases";
 import { getLesson, caseKeysOfLayer } from "../data/lesson";
 
 export function renderLayers(root: HTMLElement, deps: Deps, childId: string) {
@@ -24,5 +24,5 @@ export function renderLayers(root: HTMLElement, deps: Deps, childId: string) {
     header("Chọn tầng", () => deps.navigate({ name: "children" }), rightSide(deps, childId)),
     el("main", { class: "page" }, el("div", { class: "cards" }, ...cards)),
   );
-  deps.speech.speak(youSay("Chào {name}. {You} học tầng nào?", child));
+  deps.speech.speak(layersHello(child));
 }

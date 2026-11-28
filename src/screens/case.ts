@@ -3,7 +3,7 @@ import { youSay } from "../address";
 import { findStep, findCase, caseSetup, caseKey } from "../data/lesson";
 import { mountCasePlayer } from "../cube/player";
 import { moveArrow, moveLabelVi, type Move } from "../cube/moves";
-import { SIDE_COLORS_NOTE } from "./cases";
+import { SIDE_COLORS_NOTE, PRAISE, caseHold, caseIntro, moveSay, repeatIntro } from "../voice/phrases";
 
 export function renderCase(
   root: HTMLElement,
@@ -45,7 +45,7 @@ export function renderCase(
   starBtn.onclick = () => {
     const on = deps.store.toggleLearned(childId, key);
     paintStar();
-    if (on) say("Giỏi quá!");
+    if (on) say(PRAISE);
   };
   paintStar();
 
@@ -66,7 +66,7 @@ export function renderCase(
     "p",
     { class: "hold" },
     el("span", {}, c.hold),
-    el("button", { class: "speak", ariaLabel: "Đọc", onclick: () => say(c.hold) }, "🔊"),
+    el("button", { class: "speak", ariaLabel: "Đọc", onclick: () => say(caseHold(c)) }, "🔊"),
   );
 
   root.replaceChildren(
@@ -147,14 +147,14 @@ export function renderCase(
 
   player.onIndex((i, m) => {
     paint(i, m);
-    if (m) say(i === player.moves.length ? `${moveLabelVi(m)}. Xong rồi!` : moveLabelVi(m));
+    if (m) say(moveSay(m, i === player.moves.length));
   });
   paint(0, null);
 
   // Before the first move of a repeat alg, announce it and wait; any other tap cancels the wait.
   const intro = (): { introMs?: number } => {
     if (!c.repeat || player.index() !== 0) return {};
-    say(`${c.repeat.sayName}, ${c.repeat.times} lần`);
+    say(repeatIntro(c.repeat));
     return { introMs: 2200 };
   };
   nextBtn.onclick = () => player.next(intro());
@@ -162,6 +162,6 @@ export function renderCase(
   resetBtn.onclick = () => player.reset();
   playBtn.onclick = () => void player.playAll(intro());
 
-  say([c.hold, c.note].filter(Boolean).join(". "));
+  say(caseIntro(c));
   return () => player.destroy();
 }
