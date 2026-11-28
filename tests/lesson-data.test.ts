@@ -1,0 +1,89 @@
+import { getLesson, caseSetup } from "../src/data/lesson";
+import { applyFromStart, meets, type Goal } from "../src/cube/pattern";
+import { parseAlg, expandRepeat } from "../src/cube/moves";
+import { resolvePieces } from "../src/cube/pieces";
+import type { Case, Step } from "../src/data/types";
+
+const lesson = getLesson();
+const AUFS = ["", "U", "U2", "U'"];
+
+/** The same alg performed after turning the whole cube k times like U (front goes left). */
+const Y_MAP: Record<string, string> = { F: "R", R: "B", B: "L", L: "F", U: "U", D: "D" };
+function relabelY(alg: string, k: number): string {
+  let out = alg;
+  for (let i = 0; i < k; i++) out = out.replace(/[FRBLUD]/g, (f) => Y_MAP[f]);
+  return out;
+}
+/** Ways a child continues with the next case: turn the top (AUF) or turn the whole cube. */
+const continuations = (alg: string) => [
+  ...AUFS.map((auf) => `${auf} ${alg}`),
+  ...[1, 2, 3].map((k) => relabelY(alg, k)),
+];
+
+const EXPECTED_STEPS: Record<string, string[]> = {
+  "layer-1": ["daisy", "white-cross", "white-corners"],
+  "layer-2": ["middle-edges"],
+  "layer-3": ["yellow-cross", "yellow-edges", "yellow-corners-place", "yellow-corners-twist"],
+};
+const SIDE_COLOR_STEPS = ["white-cross", "white-corners", "middle-edges", "yellow-edges", "yellow-corners-place"];
+
+test("structure: 3 layers with the agreed steps, unique ids", () => {
+  expect(lesson.layers.map((l) => l.id)).toEqual(["layer-1", "layer-2", "layer-3"]);
+  for (const layer of lesson.layers) {
+    expect(layer.steps.map((s) => s.id)).toEqual(EXPECTED_STEPS[layer.id]);
+    layer.steps.forEach((s, i) => expect(s.order).toBe(i + 1));
+    for (const s of layer.steps) {
+      expect(s.cases.length).toBeGreaterThan(0);
+      expect(new Set(s.cases.map((c) => c.id)).size).toBe(s.cases.length);
+      expect(s.sideColors).toBe(SIDE_COLOR_STEPS.includes(s.id));
+    }
+  }
+});
+
+const allCases: [string, Step, Case][] = lesson.layers.flatMap((l) =>
+  l.steps.flatMap((s) => s.cases.map((c) => [`${l.id}/${s.id}/${c.id}`, s, c] as [string, Step, Case])),
+);
+
+describe.each(allCases)("%s", (_key, step, c) => {
+  const goal: Goal = c.goal ?? step.goal;
+  const keep = c.keep ?? step.keep;
+  const keepGoal: Goal = { kind: "solved", pieces: keep };
+  const keepOk = async (alg: string) => keep.length === 0 || meets(await applyFromStart(alg), keepGoal);
+
+  test("algs parse, selectors resolve, references are valid", () => {
+    expect(() => parseAlg(c.alg)).not.toThrow();
+    expect(() => parseAlg(caseSetup(c))).not.toThrow();
+    for (const sel of [step.focus.regular, step.focus.topOnly ?? [], step.focus.dim ?? [], keep, goal.pieces]) {
+      expect(() => resolvePieces(sel)).not.toThrow();
+    }
+    if (c.next) expect(step.cases.some((o) => o.id === c.next)).toBe(true);
+    if (c.repeat) expect(c.alg).toBe(expandRepeat(c.repeat.unit, c.repeat.times));
+    expect(c.hold.length).toBeGreaterThan(0);
+  });
+
+  test("setup keeps earlier steps intact", async () => {
+    expect(await keepOk(caseSetup(c))).toBe(true);
+  });
+
+  test("alg keeps earlier steps and reaches the goal (directly or via next)", async () => {
+    const setup = caseSetup(c);
+    const after = `${setup} ${c.alg}`;
+    expect(await keepOk(after)).toBe(true);
+    if (!c.next) {
+      expect(await meets(await applyFromStart(after), goal)).toBe(true);
+      return;
+    }
+    expect(await meets(await applyFromStart(after), goal)).toBe(false);
+    // Follow the next chain (max 3), trying each top turn / whole-cube turn before the next alg.
+    const reach = async (state: string, caseId: string | undefined, depth: number): Promise<boolean> => {
+      if ((await meets(await applyFromStart(state), goal)) && (await keepOk(state))) return true;
+      if (!caseId || depth === 0) return false;
+      const nc = step.cases.find((o) => o.id === caseId)!;
+      for (const cont of continuations(nc.alg)) {
+        if (await reach(`${state} ${cont}`, nc.next, depth - 1)) return true;
+      }
+      return false;
+    };
+    expect(await reach(after, c.next, 3)).toBe(true);
+  });
+});

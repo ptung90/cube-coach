@@ -2,33 +2,435 @@
   "method": "beginner-3x3",
   "layers": [
     {
-      "id": "layer-1", "order": 1, "title": "Tầng 1", "subtitle": "Mặt trắng + hàng 1",
+      "id": "layer-1",
+      "order": 1,
+      "title": "Tầng 1",
+      "subtitle": "Mặt trắng + hàng 1",
       "say": "Tầng một. Mặt trắng và hàng một.",
-      "steps": []
+      "steps": [
+        {
+          "id": "daisy",
+          "order": 1,
+          "title": "Bông hoa",
+          "say": "Bước một. Làm bông hoa: bốn cạnh trắng quanh tâm vàng.",
+          "sideColors": false,
+          "focus": {
+            "regular": [
+              "white-edges"
+            ]
+          },
+          "keep": [],
+          "goal": {
+            "kind": "topOriented",
+            "pieces": [
+              "white-edges"
+            ]
+          },
+          "cases": [
+            {
+              "id": "middle",
+              "name": "Cạnh ở hàng giữa",
+              "hold": "Xoay mặt trên cho chỗ ngay trên cạnh trắng còn trống, rồi đưa cạnh lên",
+              "setup": "F2 R2 B2 L2 R'",
+              "alg": "R"
+            },
+            {
+              "id": "bottom",
+              "name": "Cạnh ở hàng dưới",
+              "hold": "Xoay mặt trên cho chỗ ngay trên cạnh trắng còn trống, rồi xoay mặt đó hai lần",
+              "setup": "F2 R2 B2 L2 F2",
+              "alg": "F2"
+            },
+            {
+              "id": "flipped",
+              "name": "Cạnh ở trên bị ngược",
+              "hold": "Cạnh trắng ở trên nhưng màu trắng quay ra ngoài: đặt nó ở phía trước",
+              "setup": "F2 R2 B2 L2 R' U F'",
+              "alg": "F U' R"
+            }
+          ]
+        },
+        {
+          "id": "white-cross",
+          "order": 2,
+          "title": "Dấu cộng trắng",
+          "say": "Bước hai. Đưa từng cạnh trắng xuống dưới thành dấu cộng trắng.",
+          "sideColors": true,
+          "focus": {
+            "regular": [
+              "white-edges"
+            ]
+          },
+          "keep": [],
+          "goal": {
+            "kind": "solved",
+            "pieces": [
+              "white-edges"
+            ]
+          },
+          "cases": [
+            {
+              "id": "aligned",
+              "name": "Đã trùng tâm",
+              "hold": "Màu bên của cạnh đã nằm ngay trên tâm cùng màu, ở phía trước",
+              "setup": "F2",
+              "alg": "F2"
+            },
+            {
+              "id": "one",
+              "name": "Lệch một",
+              "hold": "Cạnh trắng nằm bên phải, màu bên trùng tâm phía trước",
+              "setup": "F2 U'",
+              "alg": "U F2"
+            },
+            {
+              "id": "two",
+              "name": "Lệch hai",
+              "hold": "Cạnh trắng nằm phía sau, màu bên trùng tâm phía trước",
+              "setup": "F2 U2",
+              "alg": "U2 F2"
+            }
+          ]
+        },
+        {
+          "id": "white-corners",
+          "order": 3,
+          "title": "Góc trắng",
+          "say": "Bước ba. Đưa từng góc trắng xuống đúng chỗ.",
+          "sideColors": true,
+          "focus": {
+            "regular": [
+              "white-corners"
+            ],
+            "dim": [
+              "white-edges"
+            ]
+          },
+          "keep": [
+            "white-edges"
+          ],
+          "goal": {
+            "kind": "solved",
+            "pieces": [
+              "white-edges",
+              "white-corners"
+            ]
+          },
+          "cases": [
+            {
+              "id": "right",
+              "name": "Trắng quay phải",
+              "hold": "Góc trắng ở trên, phía trước bên phải, ngay trên chỗ của nó",
+              "alg": "R U R' U'",
+              "repeat": {
+                "unit": "R U R' U'",
+                "times": 1,
+                "sayName": "Điệu lắc tay"
+              }
+            },
+            {
+              "id": "front",
+              "name": "Trắng quay ra trước",
+              "hold": "Góc trắng ở trên, phía trước bên phải, ngay trên chỗ của nó",
+              "alg": "R U R' U' R U R' U' R U R' U' R U R' U' R U R' U'",
+              "repeat": {
+                "unit": "R U R' U'",
+                "times": 5,
+                "sayName": "Điệu lắc tay"
+              }
+            },
+            {
+              "id": "up",
+              "name": "Trắng hướng lên",
+              "hold": "Góc trắng ở trên, phía trước bên phải, ngay trên chỗ của nó",
+              "alg": "R U R' U' R U R' U' R U R' U'",
+              "repeat": {
+                "unit": "R U R' U'",
+                "times": 3,
+                "sayName": "Điệu lắc tay"
+              }
+            },
+            {
+              "id": "stuck",
+              "name": "Góc kẹt ở dưới",
+              "hold": "Góc trắng đã ở dưới nhưng sai: đặt nó ở phía trước bên phải để lấy ra",
+              "setup": "R U R' U' R U R' U'",
+              "alg": "R U R' U'",
+              "repeat": {
+                "unit": "R U R' U'",
+                "times": 1,
+                "sayName": "Điệu lắc tay"
+              },
+              "next": "up"
+            }
+          ]
+        }
+      ]
     },
     {
-      "id": "layer-2", "order": 2, "title": "Tầng 2", "subtitle": "Hàng 2",
+      "id": "layer-2",
+      "order": 2,
+      "title": "Tầng 2",
+      "subtitle": "Hàng 2",
       "say": "Tầng hai. Hàng hai.",
-      "steps": []
+      "steps": [
+        {
+          "id": "middle-edges",
+          "order": 1,
+          "title": "Cạnh hàng giữa",
+          "say": "Đưa các cạnh không có màu vàng vào hàng giữa.",
+          "sideColors": true,
+          "focus": {
+            "regular": [
+              "middle-edges"
+            ],
+            "dim": [
+              "white-edges",
+              "white-corners"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "white-corners"
+          ],
+          "goal": {
+            "kind": "solved",
+            "pieces": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ]
+          },
+          "cases": [
+            {
+              "id": "right",
+              "name": "Sang phải",
+              "hold": "Cạnh ở trên phía trước, màu trước trùng tâm trước, màu trên trùng tâm bên phải",
+              "alg": "U R U' R' U' F' U F"
+            },
+            {
+              "id": "left",
+              "name": "Sang trái",
+              "hold": "Cạnh ở trên phía trước, màu trước trùng tâm trước, màu trên trùng tâm bên trái",
+              "alg": "U' L' U L U F U' F'"
+            },
+            {
+              "id": "stuck",
+              "name": "Cạnh kẹt sai",
+              "hold": "Cạnh đã ở hàng giữa nhưng sai: đặt nó ở phía trước bên phải để lấy ra",
+              "setup": "U R U' R' U' F' U F U2 U R U' R' U' F' U F",
+              "alg": "U R U' R' U' F' U F",
+              "next": "right"
+            }
+          ]
+        }
+      ]
     },
     {
-      "id": "layer-3", "order": 3, "title": "Tầng 3", "subtitle": "Hàng 3 + mặt vàng",
+      "id": "layer-3",
+      "order": 3,
+      "title": "Tầng 3",
+      "subtitle": "Hàng 3 + mặt vàng",
       "say": "Tầng ba. Hàng ba và mặt vàng.",
       "steps": [
         {
-          "id": "yellow-cross", "order": 1, "title": "Dấu cộng vàng",
+          "id": "yellow-cross",
+          "order": 1,
+          "title": "Dấu cộng vàng",
           "say": "Bước một. Làm dấu cộng vàng.",
           "sideColors": false,
-          "focus": { "regular": [], "topOnly": ["yellow-edges"] },
-          "keep": ["white-edges", "white-corners", "middle-edges"],
-          "goal": { "kind": "topOriented", "pieces": ["yellow-edges"] },
+          "focus": {
+            "regular": [],
+            "topOnly": [
+              "yellow-edges"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "white-corners",
+            "middle-edges"
+          ],
+          "goal": {
+            "kind": "topOriented",
+            "pieces": [
+              "yellow-edges"
+            ]
+          },
           "cases": [
-            { "id": "dot", "name": "Chấm", "hold": "Cầm khối cách nào cũng được",
-              "setup": "F U R U' R' F' F U R U' R' F' U2 F U R U' R' F'", "alg": "F R U R' U' F'", "next": "L" },
-            { "id": "L", "name": "Chữ L", "hold": "Đặt chữ L ở góc trái phía sau",
-              "setup": "F U R U' R' F' F U R U' R' F'", "alg": "F R U R' U' F'", "next": "line" },
-            { "id": "line", "name": "Gạch ngang", "hold": "Cầm cho gạch nằm ngang",
-              "alg": "F R U R' U' F'" }
+            {
+              "id": "dot",
+              "name": "Chấm",
+              "hold": "Cầm khối cách nào cũng được",
+              "setup": "F U R U' R' F' F U R U' R' F' U2 F U R U' R' F'",
+              "alg": "F R U R' U' F'",
+              "next": "L"
+            },
+            {
+              "id": "L",
+              "name": "Chữ L",
+              "hold": "Đặt chữ L ở góc trái phía sau",
+              "setup": "F U R U' R' F' F U R U' R' F'",
+              "alg": "F R U R' U' F'",
+              "next": "line"
+            },
+            {
+              "id": "line",
+              "name": "Gạch ngang",
+              "hold": "Cầm cho gạch nằm ngang",
+              "alg": "F R U R' U' F'"
+            }
+          ]
+        },
+        {
+          "id": "yellow-edges",
+          "order": 2,
+          "title": "Xếp cạnh vàng",
+          "say": "Bước hai. Cho các cạnh vàng trùng màu tâm hai bên.",
+          "sideColors": true,
+          "focus": {
+            "regular": [
+              "yellow-edges"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "white-corners",
+            "middle-edges"
+          ],
+          "goal": {
+            "kind": "solved",
+            "pieces": [
+              "yellow-edges"
+            ],
+            "allowAUF": true
+          },
+          "cases": [
+            {
+              "id": "adjacent",
+              "name": "Hai cạnh kề nhau",
+              "hold": "Xoay mặt trên cho hai cạnh đúng màu nằm ở phía sau và bên phải",
+              "alg": "R U R' U R U2 R' U"
+            },
+            {
+              "id": "opposite",
+              "name": "Hai cạnh đối nhau",
+              "hold": "Xoay mặt trên cho hai cạnh đúng màu nằm ở bên trái và bên phải",
+              "setup": "R U2 R' U' R U' R' U R U2 R' U' R U' R'",
+              "alg": "R U R' U R U2 R' U",
+              "next": "adjacent"
+            }
+          ]
+        },
+        {
+          "id": "yellow-corners-place",
+          "order": 3,
+          "title": "Góc vàng về chỗ",
+          "say": "Bước ba. Đưa các góc vàng về đúng chỗ, chưa cần quay đúng mặt.",
+          "sideColors": true,
+          "focus": {
+            "regular": [
+              "yellow-corners"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "white-corners",
+            "middle-edges",
+            "yellow-edges"
+          ],
+          "goal": {
+            "kind": "permuted",
+            "pieces": [
+              "yellow-corners"
+            ]
+          },
+          "cases": [
+            {
+              "id": "one",
+              "name": "Một góc đúng chỗ",
+              "hold": "Cầm cho góc đúng chỗ nằm ở phía trước bên phải. Chưa xong thì làm thêm lần nữa",
+              "alg": "U R U' L' U R' U' L"
+            },
+            {
+              "id": "none",
+              "name": "Chưa góc nào đúng",
+              "hold": "Cầm khối cách nào cũng được",
+              "setup": "U R U' L' U R' U' L U B U' F' U B' U' F",
+              "alg": "U R U' L' U R' U' L",
+              "next": "one"
+            }
+          ]
+        },
+        {
+          "id": "yellow-corners-twist",
+          "order": 4,
+          "title": "Lật góc vàng",
+          "say": "Bước bốn. Lật từng góc cho màu vàng hướng lên.",
+          "sideColors": false,
+          "focus": {
+            "regular": [],
+            "topOnly": [
+              "yellow-corners"
+            ]
+          },
+          "keep": [],
+          "goal": {
+            "kind": "solved",
+            "pieces": [
+              "white-edges",
+              "white-corners",
+              "middle-edges",
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "cases": [
+            {
+              "id": "right",
+              "name": "Vàng quay phải",
+              "hold": "Góc cần lật để ở trên, phía trước bên phải",
+              "setup": "U D' R' D R D' R' D R D' R' D R D' R' D R U' D' R' D R D' R' D R",
+              "alg": "R' D' R D R' D' R D",
+              "repeat": {
+                "unit": "R' D' R D",
+                "times": 2,
+                "sayName": "Điệu xoay góc"
+              },
+              "goal": {
+                "kind": "topOriented",
+                "pieces": [
+                  "Y-G-O"
+                ]
+              },
+              "note": "Hàng dưới bị lộn xộn là bình thường, làm hết các góc sẽ tự về."
+            },
+            {
+              "id": "front",
+              "name": "Vàng quay ra trước",
+              "hold": "Góc cần lật để ở trên, phía trước bên phải",
+              "setup": "U D' R' D R D' R' D R D' R' D R D' R' D R U' D' R' D R D' R' D R U",
+              "alg": "R' D' R D R' D' R D R' D' R D R' D' R D",
+              "repeat": {
+                "unit": "R' D' R D",
+                "times": 4,
+                "sayName": "Điệu xoay góc"
+              },
+              "goal": {
+                "kind": "topOriented",
+                "pieces": [
+                  "Y-O-B"
+                ]
+              },
+              "note": "Hàng dưới bị lộn xộn là bình thường, làm hết các góc sẽ tự về."
+            },
+            {
+              "id": "demo",
+              "name": "Cả bước",
+              "hold": "Lật góc thứ nhất, xoay mặt trên đưa góc tiếp theo tới, rồi lật tiếp. Không xoay cả khối",
+              "setup": "U D' R' D R D' R' D R D' R' D R D' R' D R U' D' R' D R D' R' D R",
+              "alg": "R' D' R D R' D' R D U R' D' R D R' D' R D R' D' R D R' D' R D U'",
+              "note": "Hàng dưới bị lộn xộn là bình thường, làm hết các góc sẽ tự về."
+            }
           ]
         }
       ]
