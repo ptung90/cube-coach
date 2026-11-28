@@ -36,3 +36,7 @@ add("F", "z2 + F R U R' U' F' inverse (setup)", { experimentalSetupAlg: "z2 F U 
 add("G", "camera lat 30 long 30", { experimentalSetupAlg: "z2", cameraLatitude: 30, cameraLongitude: 30 });
 
 (window as any).players = players;
+
+import { buildMask } from "./cube/mask";
+add("H", "buildMask topOnly yellow-edges", { experimentalSetupAlg: "z2 F U R U' R' F'" }, buildMask({ regular: [], topOnly: ["yellow-edges"] }));
+add("I", "buildMask W-G regular + white-edges dim", { experimentalSetupAlg: "z2 R U R'" }, buildMask({ regular: ["W-G-R"], dim: ["white-edges"] }));
