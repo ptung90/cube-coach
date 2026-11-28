@@ -46,3 +46,8 @@ describe("resolveRoute falls back to the nearest valid parent", () => {
     expect(resolveRoute(r, store, lesson)).toEqual(r);
   });
 });
+
+test("a malformed % sequence in the hash goes to children instead of throwing", () => {
+  expect(parseHash("#/c/%E0")).toEqual({ name: "children" });
+  expect(parseHash("#/c/a1/l/%ZZ")).toEqual({ name: "children" });
+});

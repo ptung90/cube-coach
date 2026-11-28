@@ -25,7 +25,13 @@ const RE = /^#\/c\/([^/]+)(?:\/l\/([^/]+)(?:\/s\/([^/]+)(?:\/k\/([^/]+))?)?)?$/;
 export function parseHash(hash: string): Route {
   const m = RE.exec(hash);
   if (!m) return { name: "children" };
-  const [childId, layerId, stepId, caseId] = m.slice(1).map((s) => (s === undefined ? s : decodeURIComponent(s)));
+  let parts: (string | undefined)[];
+  try {
+    parts = m.slice(1).map((s) => (s === undefined ? s : decodeURIComponent(s)));
+  } catch {
+    return { name: "children" }; // malformed %-escape
+  }
+  const [childId, layerId, stepId, caseId] = parts;
   if (caseId) return { name: "case", childId: childId!, layerId: layerId!, stepId: stepId!, caseId };
   if (stepId) return { name: "cases", childId: childId!, layerId: layerId!, stepId };
   if (layerId) return { name: "steps", childId: childId!, layerId };

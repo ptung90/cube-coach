@@ -8,7 +8,8 @@ export type Speech = {
 const isVi = (v: SpeechSynthesisVoice) => v.lang.toLowerCase().startsWith("vi");
 
 export function createSpeech(synth: SpeechSynthesis | undefined): Speech {
-  let unlocked = false;
+  let attempted = false; // an unlock was tried inside a user gesture
+  let confirmed = false; // Safari actually started the silent utterance
   let voice: SpeechSynthesisVoice | null = null;
 
   const findVoice = () => (voice ??= synth?.getVoices().find(isVi) ?? null);
@@ -30,17 +31,24 @@ export function createSpeech(synth: SpeechSynthesis | undefined): Speech {
       await waitForVoices();
       return findVoice() !== null;
     },
+    // Call from inside a tap/click handler. Safari only confirms the unlock once a
+    // (silent) utterance actually starts, so keep trying on later taps until it does.
     unlock() {
-      if (!synth || unlocked) return;
-      unlocked = true;
+      if (!synth || confirmed) return;
+      attempted = true;
       try {
-        synth.speak(new SpeechSynthesisUtterance(""));
+        const u = new SpeechSynthesisUtterance(" ");
+        u.volume = 0;
+        u.onstart = () => {
+          confirmed = true;
+        };
+        synth.speak(u);
       } catch {
         // ignore
       }
     },
     speak(text) {
-      if (!synth || !unlocked) return;
+      if (!synth || !attempted) return;
       const v = findVoice();
       if (!v) return;
       try {

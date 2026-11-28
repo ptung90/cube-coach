@@ -133,21 +133,16 @@ export function renderCase(
   });
   paint(0, null);
 
-  const repeatIntro = () => (c.repeat ? `${c.repeat.sayName}, ${c.repeat.times} lần` : "");
-  nextBtn.onclick = () => {
-    if (c.repeat && player.index() === 0) {
-      say(repeatIntro());
-      setTimeout(() => player.next(), 2200);
-    } else player.next();
+  // Before the first move of a repeat alg, announce it and wait; any other tap cancels the wait.
+  const intro = (): { introMs?: number } => {
+    if (!c.repeat || player.index() !== 0) return {};
+    say(`${c.repeat.sayName}, ${c.repeat.times} lần`);
+    return { introMs: 2200 };
   };
+  nextBtn.onclick = () => player.next(intro());
   prevBtn.onclick = () => player.prev();
   resetBtn.onclick = () => player.reset();
-  playBtn.onclick = () => {
-    if (c.repeat && player.index() === 0) {
-      say(repeatIntro());
-      setTimeout(() => void player.playAll(), 2200);
-    } else void player.playAll();
-  };
+  playBtn.onclick = () => void player.playAll(intro());
 
   say([c.hold, c.note].filter(Boolean).join(". "));
   return () => player.destroy();

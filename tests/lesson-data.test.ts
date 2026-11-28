@@ -87,3 +87,24 @@ describe.each(allCases)("%s", (_key, step, c) => {
     expect(await reach(after, c.next, 3)).toBe(true);
   });
 });
+
+describe("Tầng 3 bước 4 (lật góc vàng)", () => {
+  const twist = lesson.layers[2].steps.find((s) => s.id === "yellow-corners-twist")!;
+
+  test("lower layers stay visible (not grey) so the scramble and its return can be seen", () => {
+    expect(twist.focus.regular).toEqual(expect.arrayContaining(["white-edges", "white-corners", "middle-edges", "yellow-edges"]));
+    expect(twist.focus.topOnly).toEqual(["yellow-corners"]);
+  });
+
+  test.each(twist.cases.map((c) => [c.id, c] as const))("%s starts with earlier steps done (top may be one turn off)", async (_id, c) => {
+    const s = await applyFromStart(caseSetup(c));
+    expect(await meets(s, { kind: "solved", pieces: ["white-edges", "white-corners", "middle-edges"] })).toBe(true);
+    expect(await meets(s, { kind: "solved", pieces: ["yellow-edges"], allowAUF: true })).toBe(true);
+    expect(await meets(s, { kind: "permuted", pieces: ["yellow-corners"], allowAUF: true })).toBe(true);
+  });
+});
+
+test("adjacent yellow edges: hold text says to turn the whole cube", () => {
+  const c = lesson.layers[2].steps.find((s) => s.id === "yellow-edges")!.cases.find((c) => c.id === "adjacent")!;
+  expect(c.hold).toMatch(/cả khối/);
+});

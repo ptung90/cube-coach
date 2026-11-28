@@ -23,7 +23,9 @@ const deps: Deps = {
 };
 
 // Safari only allows speech after a user gesture.
-window.addEventListener("pointerdown", () => speech.unlock(), { once: true, capture: true });
+for (const type of ["click", "touchend"]) {
+  window.addEventListener(type, () => speech.unlock(), { capture: true });
+}
 
 let cleanup: Cleanup;
 

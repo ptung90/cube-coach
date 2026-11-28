@@ -308,7 +308,7 @@
             {
               "id": "adjacent",
               "name": "Hai cạnh kề nhau",
-              "hold": "Xoay mặt trên cho hai cạnh đúng màu nằm ở phía sau và bên phải",
+              "hold": "Xoay mặt trên cho hai cạnh khớp màu tâm. Rồi xoay cả khối cho hai cạnh đó nằm ở phía sau và bên phải",
               "alg": "R U R' U R U2 R' U"
             },
             {
@@ -368,7 +368,12 @@
           "say": "Bước bốn. Lật từng góc cho màu vàng hướng lên.",
           "sideColors": false,
           "focus": {
-            "regular": [],
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges",
+              "yellow-edges"
+            ],
             "topOnly": [
               "yellow-corners"
             ]
