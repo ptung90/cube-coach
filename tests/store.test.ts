@@ -106,3 +106,12 @@ test("sound setting defaults to on and persists", () => {
   st.setSoundOn(false);
   expect(createStore(s).soundOn()).toBe(false);
 });
+
+test("mirror (hidden faces) setting defaults to on and persists", () => {
+  const s = new MemStorage();
+  const st = createStore(s);
+  expect(st.mirrorOn()).toBe(true);
+  st.setMirrorOn(false);
+  expect(createStore(s).mirrorOn()).toBe(false);
+  expect(createStore(s).soundOn()).toBe(true);
+});

@@ -9,6 +9,7 @@ import { renderLayers } from "./screens/layers";
 import { renderSteps } from "./screens/steps";
 import { renderCases } from "./screens/cases";
 import { renderCase } from "./screens/case";
+import { renderDebug } from "./screens/debug";
 
 const root = document.getElementById("app")!;
 const store = defaultStore();
@@ -41,6 +42,7 @@ function render() {
   }
   switch (r.name) {
     case "children": return renderChildren(root, deps);
+    case "debug": return renderDebug(root, deps);
     case "layers": return renderLayers(root, deps, r.childId);
     case "steps": return renderSteps(root, deps, r.childId, r.layerId);
     case "cases": return renderCases(root, deps, r.childId, r.layerId, r.stepId);

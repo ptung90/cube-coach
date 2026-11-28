@@ -5,10 +5,10 @@ import { parseAlg, type Move } from "./moves";
 import { createCaseController, type CaseController } from "./controller";
 import { VIEW } from "./thumb";
 
-export type CasePlayer = CaseController & { moves: Move[]; resetView(): void };
+export type CasePlayer = CaseController & { moves: Move[]; resetView(): void; setMirror(on: boolean): void };
 
 /** Mounts a large 3D cube in `host` and returns a controller that drives it. */
-export function mountCasePlayer(host: HTMLElement, opts: { setup: string; alg: string; focus: Focus }): CasePlayer {
+export function mountCasePlayer(host: HTMLElement, opts: { setup: string; alg: string; focus: Focus; mirror: boolean }): CasePlayer {
   const moves = parseAlg(opts.alg);
   const base = `${ORIENT} ${opts.setup}`.trim();
   const player = new TwistyPlayer({
@@ -18,6 +18,8 @@ export function mountCasePlayer(host: HTMLElement, opts: { setup: string; alg: s
     controlPanel: "none",
     background: "none",
     hintFacelets: "none",
+    // Mirror: a second cube seen from behind shows the back, left and bottom faces.
+    backView: opts.mirror ? "side-by-side" : "none",
     tempoScale: 1,
     cameraLatitude: VIEW.latitude,
     cameraLongitude: VIEW.longitude,
@@ -50,6 +52,9 @@ export function mountCasePlayer(host: HTMLElement, opts: { setup: string; alg: s
     ...controller,
     moves,
     resetView,
+    setMirror(on) {
+      player.backView = on ? "side-by-side" : "none";
+    },
     destroy() {
       controller.destroy();
       player.remove();

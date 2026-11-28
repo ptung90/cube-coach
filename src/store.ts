@@ -11,9 +11,12 @@ export type Store = {
   countLearned(childId: string, caseKeys: string[]): number;
   soundOn(): boolean;
   setSoundOn(on: boolean): void;
+  /** Show the hidden faces (back, left, bottom) floating next to the big cube. */
+  mirrorOn(): boolean;
+  setMirrorOn(on: boolean): void;
 };
 
-type Data = { children: Child[]; learned: Record<string, string[]>; settings?: { sound?: boolean } };
+type Data = { children: Child[]; learned: Record<string, string[]>; settings?: { sound?: boolean; mirror?: boolean } };
 
 const KEY = "cube-coach:v1";
 
@@ -78,6 +81,11 @@ export function createStore(storage: Storage | null): Store {
     soundOn: () => data.settings?.sound !== false,
     setSoundOn(on) {
       data.settings = { ...data.settings, sound: on };
+      save();
+    },
+    mirrorOn: () => data.settings?.mirror !== false,
+    setMirrorOn(on) {
+      data.settings = { ...data.settings, mirror: on };
       save();
     },
     countLearned: (childId, caseKeys) => caseKeys.filter((k) => (data.learned[childId] ?? []).includes(k)).length,

@@ -90,8 +90,21 @@ export function renderCase(
     ),
   );
 
-  const player = mountCasePlayer(cubeBox, { setup: caseSetup(c), alg: c.alg, focus: step.focus });
-  cubeBox.append(viewBtn);
+  const player = mountCasePlayer(cubeBox, { setup: caseSetup(c), alg: c.alg, focus: step.focus, mirror: deps.store.mirrorOn() });
+  const mirrorBtn = el("button", { class: "pill mirror-toggle" });
+  const paintMirror = () => {
+    const on = deps.store.mirrorOn();
+    mirrorBtn.textContent = on ? "🪞 Gương: bật" : "🪞 Gương: tắt";
+    mirrorBtn.classList.toggle("off", !on);
+  };
+  mirrorBtn.onclick = () => {
+    const on = !deps.store.mirrorOn();
+    deps.store.setMirrorOn(on);
+    player.setMirror(on);
+    paintMirror();
+  };
+  paintMirror();
+  cubeBox.append(viewBtn, mirrorBtn);
   viewBtn.onclick = () => player.resetView();
 
   // Move strip, grouped by the repeat unit when there is one.

@@ -171,3 +171,14 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 /* move chips are buttons now */
 button.chip { cursor: pointer; }
 button.chip:active { transform: translateY(2px); }
+
+/* voice check page */
+.debug-btns { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.debug-btn { font-size: 20px; padding: 14px; }
+.debug-info { white-space: pre-wrap; font-size: 14px; background: var(--card); border-radius: 14px; padding: 12px; margin-top: 16px; }
+.debug-log { font-size: 15px; background: var(--card); border-radius: 14px; padding: 12px 12px 12px 32px; }
+.voice-info a { color: var(--accent); font-weight: 700; }
+
+/* mirror (hidden faces) toggle */
+.mirror-toggle { position: absolute; left: 12px; bottom: 12px; }
+.mirror-toggle.off { background: #ece6f5; color: var(--muted); }

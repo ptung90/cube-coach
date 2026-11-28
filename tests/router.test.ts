@@ -51,3 +51,8 @@ test("a malformed % sequence in the hash goes to children instead of throwing", 
   expect(parseHash("#/c/%E0")).toEqual({ name: "children" });
   expect(parseHash("#/c/a1/l/%ZZ")).toEqual({ name: "children" });
 });
+
+test("#/debug opens the voice check page", () => {
+  expect(parseHash("#/debug")).toEqual({ name: "debug" });
+  expect(toHash({ name: "debug" })).toBe("#/debug");
+});

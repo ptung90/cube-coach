@@ -3,6 +3,7 @@ import type { Store } from "./store";
 
 export type Route =
   | { name: "children" }
+  | { name: "debug" }
   | { name: "layers"; childId: string }
   | { name: "steps"; childId: string; layerId: string }
   | { name: "cases"; childId: string; layerId: string; stepId: string }
@@ -13,6 +14,7 @@ const enc = encodeURIComponent;
 export function toHash(r: Route): string {
   switch (r.name) {
     case "children": return "#/";
+    case "debug": return "#/debug";
     case "layers": return `#/c/${enc(r.childId)}`;
     case "steps": return `#/c/${enc(r.childId)}/l/${enc(r.layerId)}`;
     case "cases": return `#/c/${enc(r.childId)}/l/${enc(r.layerId)}/s/${enc(r.stepId)}`;
@@ -23,6 +25,7 @@ export function toHash(r: Route): string {
 const RE = /^#\/c\/([^/]+)(?:\/l\/([^/]+)(?:\/s\/([^/]+)(?:\/k\/([^/]+))?)?)?$/;
 
 export function parseHash(hash: string): Route {
+  if (hash === "#/debug") return { name: "debug" };
   const m = RE.exec(hash);
   if (!m) return { name: "children" };
   let parts: (string | undefined)[];
@@ -40,7 +43,7 @@ export function parseHash(hash: string): Route {
 
 /** Walk up to the nearest route whose ids all exist. */
 export function resolveRoute(r: Route, store: Store, lesson: Lesson): Route {
-  if (r.name === "children") return r;
+  if (r.name === "children" || r.name === "debug") return r;
   const { childId } = r;
   if (!store.listChildren().some((c) => c.id === childId)) return { name: "children" };
   if (r.name === "layers") return r;

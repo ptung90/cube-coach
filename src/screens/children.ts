@@ -60,6 +60,7 @@ export function renderChildren(root: HTMLElement, deps: Deps) {
         : d.voices === 0
           ? "Giọng đọc: chưa thấy danh sách giọng, sẽ thử đọc tiếng Việt."
           : `Máy này chưa có giọng tiếng Việt (${d.voices} giọng khác).`;
+    voiceInfo.append(" ", el("a", { href: "#/debug" }, "Kiểm tra giọng đọc ›"));
   });
   root.replaceChildren(header("Ai học hôm nay?", null, rightSide(deps)), el("main", { class: "page" }, list, voiceInfo));
 }
