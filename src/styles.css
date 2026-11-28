@@ -1,0 +1,85 @@
+:root {
+  --bg: #fff8ec;
+  --ink: #2b2140;
+  --muted: #7a6f8f;
+  --card: #ffffff;
+  --line: #f0e3cc;
+  --accent: #ff7a45;
+  --accent-ink: #ffffff;
+  --l1: #ffffff;
+  --l2: #3fbf6f;
+  --l3: #ffd23f;
+  --radius: 22px;
+  --shadow: 0 4px 0 #ecdcc0;
+  font-family: "Baloo 2", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); min-height: 100%; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; touch-action: manipulation; }
+
+.bar {
+  position: sticky; top: 0; z-index: 2;
+  display: grid; grid-template-columns: 64px 1fr 64px; align-items: center;
+  padding: 10px 16px; background: var(--bg);
+}
+.bar h1 { margin: 0; text-align: center; font-size: clamp(22px, 4vw, 32px); font-weight: 800; }
+.back, .back-spacer { width: 56px; height: 56px; }
+.back {
+  border-radius: 50%; background: var(--card); box-shadow: var(--shadow);
+  font-size: 40px; line-height: 1; padding-bottom: 6px;
+}
+.page { padding: 8px 16px 40px; max-width: 980px; margin: 0 auto; }
+.hint { text-align: center; font-size: 22px; color: var(--muted); margin: 4px 0 16px; }
+.side-colors { color: var(--ink); background: #fff1c2; border-radius: 14px; padding: 8px 14px; }
+
+/* children */
+.kids { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; padding-top: 24px; }
+.kid {
+  width: 200px; height: 220px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+}
+.kid:active, .card:active, .tile:active { transform: translateY(3px); box-shadow: 0 1px 0 #ecdcc0; }
+.kid-avatar { font-size: 96px; line-height: 1; }
+.kid-name { font-size: 30px; font-weight: 800; }
+.kid-add { background: transparent; box-shadow: none; border: 3px dashed var(--line); color: var(--muted); }
+
+/* cards (layers, steps) */
+.cards { display: grid; gap: 16px; }
+.card {
+  display: grid; grid-template-columns: 72px auto 1fr auto; align-items: center; gap: 16px;
+  min-height: 110px; padding: 12px 20px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow);
+  text-align: left;
+}
+.card.layer { grid-template-columns: 72px 1fr auto; }
+.card-num {
+  width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center;
+  font-size: 38px; font-weight: 800; background: var(--accent); color: var(--accent-ink);
+}
+.layer-1 .card-num { background: #e9e4f5; color: var(--ink); }
+.layer-2 .card-num { background: var(--l2); }
+.layer-3 .card-num { background: var(--l3); color: var(--ink); }
+.card-text { display: flex; flex-direction: column; }
+.card-text strong { font-size: 30px; line-height: 1.1; }
+.card-text small { font-size: 20px; color: var(--muted); }
+.card-thumb { width: 96px; height: 96px; }
+.stars { font-size: 22px; font-weight: 700; white-space: nowrap; }
+
+/* tiles (cases) */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.tile {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 10px 14px;
+  border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow);
+}
+.tile-name { font-size: 26px; font-weight: 800; }
+/* never override display on twisty-player: it relies on display:grid internally */
+.thumb-cube { width: 100%; height: clamp(160px, 26vw, 240px); pointer-events: none; }
+.card-thumb .thumb-cube { width: 96px; height: 96px; }
+
+@media (max-width: 600px) {
+  .card { grid-template-columns: 56px 1fr auto; }
+  .card-thumb { display: none; }
+  .kid { width: 150px; height: 170px; }
+  .kid-avatar { font-size: 72px; }
+}

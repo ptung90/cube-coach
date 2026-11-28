@@ -1,0 +1,29 @@
+import type { Focus } from "../cube/mask";
+import type { Goal } from "../cube/pattern";
+import type { PieceSelector } from "../cube/pieces";
+
+export type Lesson = { method: string; layers: Layer[] };
+export type Layer = { id: string; order: number; title: string; subtitle: string; say: string; steps: Step[] };
+export type Step = {
+  id: string;
+  order: number;
+  title: string;
+  say: string;
+  sideColors: boolean;
+  focus: Focus;
+  keep: PieceSelector[];
+  goal: Goal;
+  cases: Case[];
+};
+export type Case = {
+  id: string;
+  name: string;
+  hold: string;
+  setup?: string;
+  alg: string;
+  repeat?: { unit: string; times: number; sayName: string };
+  next?: string;
+  goal?: Goal;
+  keep?: PieceSelector[];
+  note?: string;
+};

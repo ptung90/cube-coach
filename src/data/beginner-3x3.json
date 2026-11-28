@@ -1,0 +1,37 @@
+{
+  "method": "beginner-3x3",
+  "layers": [
+    {
+      "id": "layer-1", "order": 1, "title": "Tầng 1", "subtitle": "Mặt trắng + hàng 1",
+      "say": "Tầng một. Mặt trắng và hàng một.",
+      "steps": []
+    },
+    {
+      "id": "layer-2", "order": 2, "title": "Tầng 2", "subtitle": "Hàng 2",
+      "say": "Tầng hai. Hàng hai.",
+      "steps": []
+    },
+    {
+      "id": "layer-3", "order": 3, "title": "Tầng 3", "subtitle": "Hàng 3 + mặt vàng",
+      "say": "Tầng ba. Hàng ba và mặt vàng.",
+      "steps": [
+        {
+          "id": "yellow-cross", "order": 1, "title": "Dấu cộng vàng",
+          "say": "Bước một. Làm dấu cộng vàng.",
+          "sideColors": false,
+          "focus": { "regular": [], "topOnly": ["yellow-edges"] },
+          "keep": ["white-edges", "white-corners", "middle-edges"],
+          "goal": { "kind": "topOriented", "pieces": ["yellow-edges"] },
+          "cases": [
+            { "id": "dot", "name": "Chấm", "hold": "Cầm khối cách nào cũng được",
+              "setup": "F U R U' R' F' F U R U' R' F' U2 F U R U' R' F'", "alg": "F R U R' U' F'", "next": "L" },
+            { "id": "L", "name": "Chữ L", "hold": "Đặt chữ L ở góc trái phía sau",
+              "setup": "F U R U' R' F' F U R U' R' F'", "alg": "F R U R' U' F'", "next": "line" },
+            { "id": "line", "name": "Gạch ngang", "hold": "Cầm cho gạch nằm ngang",
+              "alg": "F R U R' U' F'" }
+          ]
+        }
+      ]
+    }
+  ]
+}
