@@ -1,0 +1,74 @@
+export type Child = { id: string; name: string; avatar: string };
+
+export type Store = {
+  listChildren(): Child[];
+  addChild(name: string, avatar: string): Child;
+  removeChild(id: string): void;
+  isLearned(childId: string, caseKey: string): boolean;
+  toggleLearned(childId: string, caseKey: string): boolean;
+  countLearned(childId: string, caseKeys: string[]): number;
+};
+
+type Data = { children: Child[]; learned: Record<string, string[]> };
+
+const KEY = "cube-coach:v1";
+
+function load(storage: Storage | null): Data {
+  try {
+    const raw = storage?.getItem(KEY);
+    if (raw) {
+      const d = JSON.parse(raw) as Data;
+      if (Array.isArray(d.children) && d.learned && typeof d.learned === "object") return d;
+    }
+  } catch {
+    // unreadable or corrupt: start fresh
+  }
+  return { children: [], learned: {} };
+}
+
+export function createStore(storage: Storage | null): Store {
+  const data = load(storage);
+  const save = () => {
+    try {
+      storage?.setItem(KEY, JSON.stringify(data));
+    } catch {
+      // storage blocked or full: keep in memory only
+    }
+  };
+  const learnedOf = (childId: string) => (data.learned[childId] ??= []);
+
+  return {
+    listChildren: () => data.children.map((c) => ({ ...c })),
+    addChild(name, avatar) {
+      const child = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, avatar };
+      data.children.push(child);
+      save();
+      return { ...child };
+    },
+    removeChild(id) {
+      data.children = data.children.filter((c) => c.id !== id);
+      delete data.learned[id];
+      save();
+    },
+    isLearned: (childId, caseKey) => (data.learned[childId] ?? []).includes(caseKey),
+    toggleLearned(childId, caseKey) {
+      const list = learnedOf(childId);
+      const i = list.indexOf(caseKey);
+      if (i >= 0) list.splice(i, 1);
+      else list.push(caseKey);
+      save();
+      return i < 0;
+    },
+    countLearned: (childId, caseKeys) => caseKeys.filter((k) => (data.learned[childId] ?? []).includes(k)).length,
+  };
+}
+
+export function defaultStore(): Store {
+  let storage: Storage | null = null;
+  try {
+    storage = window.localStorage;
+  } catch {
+    storage = null;
+  }
+  return createStore(storage);
+}

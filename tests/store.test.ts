@@ -1,0 +1,72 @@
+import { createStore } from "../src/store";
+
+class MemStorage implements Storage {
+  m = new Map<string, string>();
+  get length() { return this.m.size; }
+  clear() { this.m.clear(); }
+  getItem(k: string) { return this.m.has(k) ? this.m.get(k)! : null; }
+  key(i: number) { return [...this.m.keys()][i] ?? null; }
+  removeItem(k: string) { this.m.delete(k); }
+  setItem(k: string, v: string) { this.m.set(k, v); }
+}
+
+test("children are listed in insertion order and persist", () => {
+  const s = new MemStorage();
+  const a = createStore(s);
+  const bin = a.addChild("Bin", "🐯");
+  a.addChild("Na", "🐰");
+  expect(a.listChildren().map((c) => c.name)).toEqual(["Bin", "Na"]);
+  const b = createStore(s);
+  expect(b.listChildren()).toEqual(a.listChildren());
+  expect(b.listChildren()[0].id).toBe(bin.id);
+});
+
+test("toggleLearned flips and countLearned counts", () => {
+  const st = createStore(new MemStorage());
+  const c = st.addChild("Bin", "🐯");
+  expect(st.toggleLearned(c.id, "layer-3/yellow-cross/L")).toBe(true);
+  expect(st.isLearned(c.id, "layer-3/yellow-cross/L")).toBe(true);
+  expect(st.countLearned(c.id, ["layer-3/yellow-cross/L", "layer-3/yellow-cross/dot"])).toBe(1);
+  expect(st.toggleLearned(c.id, "layer-3/yellow-cross/L")).toBe(false);
+  expect(st.countLearned(c.id, ["layer-3/yellow-cross/L"])).toBe(0);
+});
+
+test("stars are per child and removed with the child", () => {
+  const s = new MemStorage();
+  const st = createStore(s);
+  const bin = st.addChild("Bin", "🐯");
+  const na = st.addChild("Na", "🐰");
+  st.toggleLearned(bin.id, "k");
+  expect(st.isLearned(na.id, "k")).toBe(false);
+  st.removeChild(bin.id);
+  expect(st.listChildren().map((c) => c.name)).toEqual(["Na"]);
+  expect(createStore(s).isLearned(bin.id, "k")).toBe(false);
+});
+
+test("null storage keeps data in memory for the session", () => {
+  const st = createStore(null);
+  const c = st.addChild("Bin", "🐯");
+  st.toggleLearned(c.id, "k");
+  expect(st.isLearned(c.id, "k")).toBe(true);
+});
+
+test("a storage that throws on write never throws out", () => {
+  const s = new MemStorage();
+  s.setItem = () => { throw new Error("QuotaExceeded"); };
+  const st = createStore(s);
+  const c = st.addChild("Bin", "🐯");
+  expect(() => st.toggleLearned(c.id, "k")).not.toThrow();
+  expect(st.isLearned(c.id, "k")).toBe(true);
+});
+
+test("corrupt JSON starts empty", () => {
+  const s = new MemStorage();
+  s.setItem("cube-coach:v1", "{not json");
+  expect(createStore(s).listChildren()).toEqual([]);
+});
+
+test("a storage whose getItem throws starts empty", () => {
+  const s = new MemStorage();
+  s.getItem = () => { throw new Error("SecurityError"); };
+  expect(createStore(s).listChildren()).toEqual([]);
+});
