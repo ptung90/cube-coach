@@ -1,8 +1,151 @@
 import { el, header, type Cleanup, type Deps } from "../ui";
-import { findCase } from "../data/lesson";
+import { findStep, findCase, caseSetup, caseKey } from "../data/lesson";
+import { mountCasePlayer } from "../cube/player";
+import { moveArrow, moveLabelVi, type Move } from "../cube/moves";
+import { SIDE_COLORS_NOTE } from "./cases";
 
-// Placeholder until Task 7.
-export function renderCase(root: HTMLElement, deps: Deps, childId: string, layerId: string, stepId: string, caseId: string): Cleanup {
+export function renderCase(
+  root: HTMLElement,
+  deps: Deps,
+  childId: string,
+  layerId: string,
+  stepId: string,
+  caseId: string,
+): Cleanup {
+  const step = findStep(layerId, stepId)!;
   const c = findCase(layerId, stepId, caseId)!;
-  root.replaceChildren(header(c.name, () => deps.navigate({ name: "cases", childId, layerId, stepId })));
+  const key = caseKey(layerId, stepId, caseId);
+  const say = (t: string) => deps.speech.speak(t);
+
+  const cubeBox = el("div", { class: "case-cube-box" });
+  const viewBtn = el("button", { class: "pill view-reset" }, "🎯 Về góc chuẩn");
+
+  const bigArrow = el("span", { class: "big-arrow" });
+  const bigLabel = el("span", { class: "big-label" });
+  const bigNote = el("span", { class: "big-notation" });
+  const now = el("div", { class: "now" }, bigArrow, el("span", { class: "now-text" }, bigLabel, bigNote));
+
+  const strip = el("div", { class: "strip" });
+  const chips: HTMLElement[] = [];
+
+  const prevBtn = el("button", { class: "ctl", ariaLabel: "Lùi một nước" }, "⏮");
+  const nextBtn = el("button", { class: "ctl ctl-main", ariaLabel: "Nước tiếp theo" }, "⏭");
+  const playBtn = el("button", { class: "ctl", ariaLabel: "Phát hết" }, "▶");
+  const resetBtn = el("button", { class: "ctl", ariaLabel: "Làm lại từ đầu" }, "↺");
+
+  const starBtn = el("button", { class: "star-btn" });
+  const paintStar = () => {
+    const on = deps.store.isLearned(childId, key);
+    starBtn.textContent = on ? "⭐ Con thuộc rồi!" : "☆ Con thuộc rồi";
+    starBtn.classList.toggle("on", on);
+  };
+  starBtn.onclick = () => {
+    const on = deps.store.toggleLearned(childId, key);
+    paintStar();
+    if (on) say("Giỏi quá!");
+  };
+  paintStar();
+
+  const nextCase = c.next ? findCase(layerId, stepId, c.next) : undefined;
+  const nextCaseBtn = nextCase
+    ? el(
+        "button",
+        {
+          class: "pill next-case",
+          hidden: true,
+          onclick: () => deps.navigate({ name: "case", childId, layerId, stepId, caseId: nextCase.id }),
+        },
+        `Tiếp: ${nextCase.name} ›`,
+      )
+    : null;
+
+  const holdLine = el(
+    "p",
+    { class: "hold" },
+    el("span", {}, c.hold),
+    el("button", { class: "speak", ariaLabel: "Đọc", onclick: () => say(c.hold) }, "🔊"),
+  );
+
+  root.replaceChildren(
+    header(c.name, () => deps.navigate({ name: "cases", childId, layerId, stepId })),
+    el(
+      "main",
+      { class: "page case-page" },
+      cubeBox,
+      el(
+        "div",
+        { class: "case-side" },
+        holdLine,
+        step.sideColors ? el("p", { class: "hint side-colors" }, SIDE_COLORS_NOTE) : null,
+        c.note ? el("p", { class: "hint note" }, c.note) : null,
+        now,
+        strip,
+        el("div", { class: "controls" }, prevBtn, nextBtn, playBtn, resetBtn),
+        nextCaseBtn,
+        starBtn,
+      ),
+    ),
+  );
+
+  const player = mountCasePlayer(cubeBox, { setup: caseSetup(c), alg: c.alg, focus: step.focus });
+  cubeBox.append(viewBtn);
+  viewBtn.onclick = () => player.resetView();
+
+  // Move strip, grouped by the repeat unit when there is one.
+  const unitLen = c.repeat ? c.repeat.unit.trim().split(/\s+/).length : 0;
+  player.moves.forEach((m, i) => {
+    if (unitLen && i > 0 && i % unitLen === 0) strip.append(el("span", { class: "strip-sep" }));
+    const chip = el("span", { class: "chip" }, m.text);
+    chips.push(chip);
+    strip.append(chip);
+  });
+
+  const showMove = (m: Move) => {
+    bigArrow.textContent = moveArrow(m);
+    bigLabel.textContent = moveLabelVi(m);
+    bigNote.textContent = m.text;
+  };
+
+  const paint = (i: number, animated: Move | null) => {
+    chips.forEach((ch, k) => {
+      ch.classList.toggle("done", k < i);
+      ch.classList.toggle("current", k === i - 1);
+    });
+    if (animated) showMove(animated);
+    else if (i === 0) {
+      bigArrow.textContent = "👀";
+      bigLabel.textContent = "Sẵn sàng";
+      bigNote.textContent = `${player.moves.length} nước`;
+    } else showMove(player.moves[i - 1]);
+    const done = i === player.moves.length;
+    now.classList.toggle("finished", done);
+    prevBtn.disabled = i === 0;
+    nextBtn.disabled = done;
+    if (nextCaseBtn) nextCaseBtn.hidden = !done;
+  };
+
+  player.onIndex((i, m) => {
+    paint(i, m);
+    if (m) say(i === player.moves.length ? `${moveLabelVi(m)}. Xong rồi!` : moveLabelVi(m));
+  });
+  paint(0, null);
+
+  const repeatIntro = () => (c.repeat ? `${c.repeat.sayName}, ${c.repeat.times} lần` : "");
+  nextBtn.onclick = () => {
+    if (c.repeat && player.index() === 0) {
+      say(repeatIntro());
+      setTimeout(() => player.next(), 2200);
+    } else player.next();
+  };
+  prevBtn.onclick = () => player.prev();
+  resetBtn.onclick = () => player.reset();
+  playBtn.onclick = () => {
+    if (c.repeat && player.index() === 0) {
+      say(repeatIntro());
+      setTimeout(() => void player.playAll(), 2200);
+    } else void player.playAll();
+  };
+
+  say([c.hold, c.note].filter(Boolean).join(". "));
+  return () => player.destroy();
 }
