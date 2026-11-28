@@ -61,7 +61,7 @@ export function renderDebug(root: HTMLElement, deps: Deps) {
     el(
       "main",
       { class: "page debug-page" },
-      el("p", { class: "hint" }, "Bấm lần lượt từng nút, rồi chụp màn hình gửi lại."),
+      el("p", { class: "hint" }, "Bấm lần lượt từng nút. Ghi lại nút nào NGHE ĐƯỢC tiếng, rồi chụp màn hình gửi lại."),
       el(
         "div",
         { class: "debug-btns" },
@@ -80,6 +80,53 @@ export function renderDebug(root: HTMLElement, deps: Deps) {
           synth?.cancel();
           synth?.resume();
         }),
+        // 5–8 isolate how the app speaks: after a delay (outside the tap), and after a silent unlock.
+        el("button", {
+          class: "pill debug-btn",
+          onclick: () => {
+            add("5. Đọc sau 1 giây: chờ…");
+            setTimeout(() => {
+              const u = new SpeechSynthesisUtterance("Thử nghiệm số năm, đọc sau một giây");
+              u.lang = "vi-VN";
+              u.onstart = () => add("5: BẮT ĐẦU đọc");
+              u.onend = () => add("5: đọc xong");
+              u.onerror = (e) => add(`5: LỖI "${(e as SpeechSynthesisErrorEvent).error}"`);
+              synth?.speak(u);
+            }, 1000);
+          },
+        }, "5. Đọc sau 1 giây"),
+        el("button", {
+          class: "pill debug-btn",
+          onclick: () => {
+            if (!synth) return;
+            const silent = new SpeechSynthesisUtterance(" ");
+            silent.volume = 0;
+            synth.speak(silent);
+            const u = new SpeechSynthesisUtterance("Thử nghiệm số sáu, sau câu im lặng");
+            u.lang = "vi-VN";
+            u.onstart = () => add("6: BẮT ĐẦU đọc");
+            u.onend = () => add("6: đọc xong");
+            u.onerror = (e) => add(`6: LỖI "${(e as SpeechSynthesisErrorEvent).error}"`);
+            synth.speak(u);
+            add("6. Im lặng rồi đọc: đã gửi");
+          },
+        }, "6. Im lặng rồi đọc"),
+        el("button", {
+          class: "pill debug-btn",
+          onclick: () => {
+            deps.speech.unlock();
+            deps.speech.speak("Thử nghiệm số bảy, đọc giống trong app");
+            add("7. Giống app: đã gửi");
+          },
+        }, "7. Giống app"),
+        el("button", {
+          class: "pill debug-btn",
+          onclick: () => {
+            deps.speech.unlock();
+            add("8. Giống app, sau 1 giây: chờ…");
+            setTimeout(() => deps.speech.speak("Thử nghiệm số tám, giống app sau một giây"), 1000);
+          },
+        }, "8. Giống app, sau 1 giây"),
       ),
       info,
       log,
