@@ -1,8 +1,8 @@
-export type Child = { id: string; name: string; avatar: string };
+export type Child = { id: string; name: string; avatar: string; birthYear?: number };
 
 export type Store = {
   listChildren(): Child[];
-  addChild(name: string, avatar: string): Child;
+  addChild(name: string, avatar: string, birthYear?: number): Child;
   removeChild(id: string): void;
   isLearned(childId: string, caseKey: string): boolean;
   toggleLearned(childId: string, caseKey: string): boolean;
@@ -39,8 +39,9 @@ export function createStore(storage: Storage | null): Store {
 
   return {
     listChildren: () => data.children.map((c) => ({ ...c })),
-    addChild(name, avatar) {
-      const child = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, avatar };
+    addChild(name, avatar, birthYear) {
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const child: Child = birthYear ? { id, name, avatar, birthYear } : { id, name, avatar };
       data.children.push(child);
       save();
       return { ...child };

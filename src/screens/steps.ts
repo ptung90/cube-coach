@@ -1,4 +1,4 @@
-import { el, header, stars, type Deps } from "../ui";
+import { el, header, stars, whoBadge, type Deps } from "../ui";
 import { findLayer, caseKeysOfStep } from "../data/lesson";
 import { createThumb } from "../cube/thumb";
 
@@ -16,7 +16,7 @@ export function renderSteps(root: HTMLElement, deps: Deps, childId: string, laye
       stars(deps.store.countLearned(childId, keys), keys.length));
   });
   root.replaceChildren(
-    header(`${layer.title} · ${layer.subtitle}`, () => deps.navigate({ name: "layers", childId })),
+    header(`${layer.title} · ${layer.subtitle}`, () => deps.navigate({ name: "layers", childId }), whoBadge(deps, childId)),
     el("main", { class: "page" }, el("div", { class: "cards" }, ...cards)),
   );
   deps.speech.speak(layer.say);

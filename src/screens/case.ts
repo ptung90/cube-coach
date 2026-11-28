@@ -1,4 +1,5 @@
-import { el, header, type Cleanup, type Deps } from "../ui";
+import { el, header, whoBadge, findChild, type Cleanup, type Deps } from "../ui";
+import { youSay } from "../address";
 import { findStep, findCase, caseSetup, caseKey } from "../data/lesson";
 import { mountCasePlayer } from "../cube/player";
 import { moveArrow, moveLabelVi, type Move } from "../cube/moves";
@@ -16,6 +17,8 @@ export function renderCase(
   const c = findCase(layerId, stepId, caseId)!;
   const key = caseKey(layerId, stepId, caseId);
   const say = (t: string) => deps.speech.speak(t);
+  const child = findChild(deps, childId);
+  const you = (t: string) => youSay(t, child);
 
   const cubeBox = el("div", { class: "case-cube-box" });
   const viewBtn = el("button", { class: "pill view-reset" }, "🎯 Về góc chuẩn");
@@ -36,7 +39,7 @@ export function renderCase(
   const starBtn = el("button", { class: "star-btn" });
   const paintStar = () => {
     const on = deps.store.isLearned(childId, key);
-    starBtn.textContent = on ? "⭐ Con thuộc rồi!" : "☆ Con thuộc rồi";
+    starBtn.textContent = on ? you("⭐ {You} thuộc rồi!") : you("☆ {You} thuộc rồi");
     starBtn.classList.toggle("on", on);
   };
   starBtn.onclick = () => {
@@ -67,7 +70,7 @@ export function renderCase(
   );
 
   root.replaceChildren(
-    header(c.name, () => deps.navigate({ name: "cases", childId, layerId, stepId })),
+    header(c.name, () => deps.navigate({ name: "cases", childId, layerId, stepId }), whoBadge(deps, childId)),
     el(
       "main",
       { class: "page case-page" },
@@ -76,7 +79,7 @@ export function renderCase(
         "div",
         { class: "case-side" },
         holdLine,
-        step.sideColors ? el("p", { class: "hint side-colors" }, SIDE_COLORS_NOTE) : null,
+        step.sideColors ? el("p", { class: "hint side-colors" }, you(SIDE_COLORS_NOTE)) : null,
         c.note ? el("p", { class: "hint note" }, c.note) : null,
         now,
         strip,

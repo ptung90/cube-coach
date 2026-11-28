@@ -1,6 +1,6 @@
 import "./styles.css";
 import { defaultStore } from "./store";
-import { defaultSpeech } from "./speech";
+import { defaultSpeech, applyVoiceUi } from "./speech";
 import { parseHash, toHash, resolveRoute, type Route } from "./router";
 import { getLesson } from "./data/lesson";
 import type { Cleanup, Deps } from "./ui";
@@ -44,6 +44,8 @@ function render() {
     case "case": cleanup = renderCase(root, deps, r.childId, r.layerId, r.stepId, r.caseId); return;
   }
 }
+
+void speech.available().then((ok) => applyVoiceUi(document.body, ok));
 
 window.addEventListener("hashchange", render);
 render();

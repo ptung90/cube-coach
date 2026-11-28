@@ -70,3 +70,11 @@ test("a storage whose getItem throws starts empty", () => {
   s.getItem = () => { throw new Error("SecurityError"); };
   expect(createStore(s).listChildren()).toEqual([]);
 });
+
+test("birth year is stored with the child", () => {
+  const s = new MemStorage();
+  const st = createStore(s);
+  st.addChild("Bin", "🐯", 2019);
+  st.addChild("Bố", "🦁", 1988);
+  expect(createStore(s).listChildren().map((c) => c.birthYear)).toEqual([2019, 1988]);
+});

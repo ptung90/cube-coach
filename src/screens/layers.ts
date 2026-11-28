@@ -1,4 +1,5 @@
-import { el, header, stars, type Deps } from "../ui";
+import { el, header, stars, whoBadge, type Deps } from "../ui";
+import { youSay } from "../address";
 import { getLesson, caseKeysOfLayer } from "../data/lesson";
 
 export function renderLayers(root: HTMLElement, deps: Deps, childId: string) {
@@ -20,8 +21,8 @@ export function renderLayers(root: HTMLElement, deps: Deps, childId: string) {
       stars(deps.store.countLearned(childId, keys), keys.length));
   });
   root.replaceChildren(
-    header(`${child.avatar} ${child.name}`, () => deps.navigate({ name: "children" })),
+    header("Chọn tầng", () => deps.navigate({ name: "children" }), whoBadge(deps, childId)),
     el("main", { class: "page" }, el("div", { class: "cards" }, ...cards)),
   );
-  deps.speech.speak(`Chào ${child.name}. Con học tầng nào?`);
+  deps.speech.speak(youSay("Chào {name}. {You} học tầng nào?", child));
 }

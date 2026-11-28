@@ -67,3 +67,8 @@ export function createSpeech(synth: SpeechSynthesis | undefined): Speech {
 export function defaultSpeech(): Speech {
   return createSpeech(typeof window !== "undefined" ? window.speechSynthesis : undefined);
 }
+
+/** Hide speaker buttons and enlarge instructions when no Vietnamese voice exists. */
+export function applyVoiceUi(root: HTMLElement, available: boolean): void {
+  root.classList.toggle("no-voice", !available);
+}

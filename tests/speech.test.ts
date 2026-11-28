@@ -67,3 +67,13 @@ test("no speechSynthesis at all: nothing throws", async () => {
   expect(await s.available()).toBe(false);
   expect(() => { s.unlock(); s.speak("a"); s.cancel(); }).not.toThrow();
 });
+
+import { applyVoiceUi } from "../src/speech";
+
+test("applyVoiceUi marks the page when there is no voice", () => {
+  const body = document.createElement("body");
+  applyVoiceUi(body, false);
+  expect(body.classList.contains("no-voice")).toBe(true);
+  applyVoiceUi(body, true);
+  expect(body.classList.contains("no-voice")).toBe(false);
+});

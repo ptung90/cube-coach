@@ -1,5 +1,5 @@
 import type { Route } from "./router";
-import type { Store } from "./store";
+import type { Child, Store } from "./store";
 import type { Speech } from "./speech";
 
 export type Deps = { store: Store; speech: Speech; navigate(r: Route): void };
@@ -30,3 +30,17 @@ export function header(title: string, back: (() => void) | null, extra?: Node): 
 }
 
 export const stars = (n: number, total: number) => el("span", { class: "stars" }, `⭐ ${n}/${total}`);
+
+export const findChild = (deps: Deps, childId: string): Child | undefined =>
+  deps.store.listChildren().find((c) => c.id === childId);
+
+/** Top-right badge showing who is using the app; tap to switch person. */
+export function whoBadge(deps: Deps, childId: string): HTMLElement {
+  const c = findChild(deps, childId);
+  return el(
+    "button",
+    { class: "who", ariaLabel: `Đang dùng: ${c?.name ?? ""}. Chạm để đổi người`, onclick: () => deps.navigate({ name: "children" }) },
+    el("span", { class: "who-avatar" }, c?.avatar ?? "?"),
+    el("span", { class: "who-name" }, c?.name ?? ""),
+  );
+}
