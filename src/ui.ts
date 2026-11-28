@@ -34,6 +34,34 @@ export const stars = (n: number, total: number) => el("span", { class: "stars" }
 export const findChild = (deps: Deps, childId: string): Child | undefined =>
   deps.store.listChildren().find((c) => c.id === childId);
 
+/** 🔊/🔇 toggle for the spoken guidance; remembered on this device. */
+export function soundToggle(deps: Deps): HTMLElement {
+  const b = el("button", { class: "sound-toggle" });
+  const paint = () => {
+    const on = deps.store.soundOn();
+    b.textContent = on ? "🔊" : "🔇";
+    b.ariaLabel = on ? "Tắt giọng hướng dẫn" : "Bật giọng hướng dẫn";
+    b.classList.toggle("off", !on);
+  };
+  b.onclick = () => {
+    const on = !deps.store.soundOn();
+    deps.store.setSoundOn(on);
+    deps.speech.setEnabled(on);
+    if (on) {
+      deps.speech.unlock(); // we are inside a tap: best moment for Safari
+      deps.speech.speak("Đã bật âm thanh");
+    }
+    paint();
+  };
+  paint();
+  return b;
+}
+
+/** Right side of the top bar: sound toggle, plus who is using the app when known. */
+export function rightSide(deps: Deps, childId?: string): HTMLElement {
+  return el("div", { class: "bar-right" }, soundToggle(deps), childId ? whoBadge(deps, childId) : null);
+}
+
 /** Top-right badge showing who is using the app; tap to switch person. */
 export function whoBadge(deps: Deps, childId: string): HTMLElement {
   const c = findChild(deps, childId);

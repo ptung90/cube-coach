@@ -1,4 +1,4 @@
-import { el, header, whoBadge, findChild, type Cleanup, type Deps } from "../ui";
+import { el, header, rightSide, findChild, type Cleanup, type Deps } from "../ui";
 import { youSay } from "../address";
 import { findStep, findCase, caseSetup, caseKey } from "../data/lesson";
 import { mountCasePlayer } from "../cube/player";
@@ -70,7 +70,7 @@ export function renderCase(
   );
 
   root.replaceChildren(
-    header(c.name, () => deps.navigate({ name: "cases", childId, layerId, stepId }), whoBadge(deps, childId)),
+    header(c.name, () => deps.navigate({ name: "cases", childId, layerId, stepId }), rightSide(deps, childId)),
     el(
       "main",
       { class: "page case-page" },
@@ -98,7 +98,12 @@ export function renderCase(
   const unitLen = c.repeat ? c.repeat.unit.trim().split(/\s+/).length : 0;
   player.moves.forEach((m, i) => {
     if (unitLen && i > 0 && i % unitLen === 0) strip.append(el("span", { class: "strip-sep" }));
-    const chip = el("span", { class: "chip" }, m.text);
+    // Tap a move to go back to it and watch it again.
+    const chip = el(
+      "button",
+      { class: "chip", ariaLabel: `Xem lại nước ${i + 1}: ${moveLabelVi(m)}`, onclick: () => player.jumpTo(i + 1) },
+      m.text,
+    );
     chips.push(chip);
     strip.append(chip);
   });

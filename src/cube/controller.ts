@@ -10,6 +10,8 @@ export type CaseController = {
   next(opts?: { introMs?: number }): void;
   prev(): void;
   reset(): void;
+  /** Jump to move n (1-based) and replay it; 0 = start. */
+  jumpTo(n: number): void;
   playAll(opts?: { introMs?: number }): Promise<void>;
   onIndex(cb: (i: number, animated: Move | null) => void): void;
   destroy(): void;
@@ -63,6 +65,7 @@ export function createCaseController(moves: Move[], view: View): CaseController 
     },
     prev: () => now(() => stepper.prev()),
     reset: () => now(() => stepper.reset()),
+    jumpTo: (n) => now(() => stepper.jumpTo(n)),
     async playAll(opts) {
       const my = ++run;
       if (opts?.introMs) {

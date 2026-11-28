@@ -98,3 +98,11 @@ test("updateChild can clear the birth year and ignores unknown ids", () => {
   expect(st.listChildren()[0].birthYear).toBeUndefined();
   expect(() => st.updateChild("nope", { avatar: "🦄" })).not.toThrow();
 });
+
+test("sound setting defaults to on and persists", () => {
+  const s = new MemStorage();
+  const st = createStore(s);
+  expect(st.soundOn()).toBe(true);
+  st.setSoundOn(false);
+  expect(createStore(s).soundOn()).toBe(false);
+});

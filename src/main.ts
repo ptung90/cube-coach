@@ -13,6 +13,7 @@ import { renderCase } from "./screens/case";
 const root = document.getElementById("app")!;
 const store = defaultStore();
 const speech = defaultSpeech();
+speech.setEnabled(store.soundOn());
 
 const deps: Deps = {
   store,

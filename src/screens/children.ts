@@ -1,4 +1,4 @@
-import { el, header, type Deps } from "../ui";
+import { el, header, rightSide, type Deps } from "../ui";
 import { pronoun } from "../address";
 import { AVATARS, openEditPerson } from "./edit-person";
 
@@ -49,5 +49,17 @@ export function renderChildren(root: HTMLElement, deps: Deps) {
       el("span", { class: "kid-name" }, "Thêm người"),
     ),
   );
-  root.replaceChildren(header("Ai học hôm nay?", null), el("main", { class: "page" }, list));
+  // Small status line so a silent device can be diagnosed at a glance.
+  const voiceInfo = el("p", { class: "voice-info" });
+  void deps.speech.available().then(() => {
+    const d = deps.speech.diagnostics();
+    voiceInfo.textContent = !d.supported
+      ? "Trình duyệt này không hỗ trợ giọng đọc."
+      : d.viVoice
+        ? `Giọng đọc: ${d.viVoice} ✓${d.enabled ? "" : " (đang tắt 🔇)"}. Không nghe thấy? Kiểm tra iPad có đang ở chế độ im lặng không.`
+        : d.voices === 0
+          ? "Giọng đọc: chưa thấy danh sách giọng, sẽ thử đọc tiếng Việt."
+          : `Máy này chưa có giọng tiếng Việt (${d.voices} giọng khác).`;
+  });
+  root.replaceChildren(header("Ai học hôm nay?", null, rightSide(deps)), el("main", { class: "page" }, list, voiceInfo));
 }

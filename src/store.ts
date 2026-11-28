@@ -9,9 +9,11 @@ export type Store = {
   isLearned(childId: string, caseKey: string): boolean;
   toggleLearned(childId: string, caseKey: string): boolean;
   countLearned(childId: string, caseKeys: string[]): number;
+  soundOn(): boolean;
+  setSoundOn(on: boolean): void;
 };
 
-type Data = { children: Child[]; learned: Record<string, string[]> };
+type Data = { children: Child[]; learned: Record<string, string[]>; settings?: { sound?: boolean } };
 
 const KEY = "cube-coach:v1";
 
@@ -72,6 +74,11 @@ export function createStore(storage: Storage | null): Store {
       else list.push(caseKey);
       save();
       return i < 0;
+    },
+    soundOn: () => data.settings?.sound !== false,
+    setSoundOn(on) {
+      data.settings = { ...data.settings, sound: on };
+      save();
     },
     countLearned: (childId, caseKeys) => caseKeys.filter((k) => (data.learned[childId] ?? []).includes(k)).length,
   };

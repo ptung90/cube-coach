@@ -62,3 +62,13 @@ test("a tap during playAll stops it", async () => {
   await vi.advanceTimersByTimeAsync(10000);
   expect(c.index()).toBe(0);
 });
+
+test("jumpTo cancels a running playAll and shows the chosen move", async () => {
+  const { view, shown } = fakeView();
+  const c = createCaseController(parseAlg("R U R' U'"), view);
+  void c.playAll();
+  c.jumpTo(3);
+  await vi.advanceTimersByTimeAsync(10000);
+  expect(c.index()).toBe(3);
+  expect(shown.at(-1)).toEqual({ setupMoves: "R U", animate: "R'" });
+});

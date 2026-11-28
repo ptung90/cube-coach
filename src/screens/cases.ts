@@ -1,4 +1,4 @@
-import { el, header, whoBadge, findChild, type Deps } from "../ui";
+import { el, header, rightSide, findChild, type Deps } from "../ui";
 import { findLayer, findStep, caseSetup, caseKey } from "../data/lesson";
 import { createThumb } from "../cube/thumb";
 import { youSay } from "../address";
@@ -25,7 +25,7 @@ export function renderCases(root: HTMLElement, deps: Deps, childId: string, laye
     ),
   );
   root.replaceChildren(
-    header(`${step.order}. ${step.title}`, back, whoBadge(deps, childId)),
+    header(`${step.order}. ${step.title}`, back, rightSide(deps, childId)),
     el(
       "main",
       { class: "page" },

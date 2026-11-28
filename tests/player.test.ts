@@ -38,3 +38,14 @@ test("random next/prev keeps index and shown state consistent", async () => {
     expect(shown.isIdentical(expected)).toBe(true);
   }
 });
+
+test("jumpTo(n) replays move n from the state just before it", () => {
+  const s = createStepper(moves);
+  s.next(); s.next(); s.next(); s.next();
+  expect(s.jumpTo(2)).toEqual({ setupMoves: "R", animate: "U" });
+  expect(s.index()).toBe(2);
+  expect(s.jumpTo(0)).toEqual({ setupMoves: "", animate: null });
+  expect(s.index()).toBe(0);
+  expect(s.jumpTo(9)).toBeNull();
+  expect(s.index()).toBe(0);
+});
