@@ -198,3 +198,23 @@ button.chip:active { transform: translateY(2px); }
   50% { box-shadow: var(--shadow), 0 0 0 10px rgba(255, 170, 0, 0); }
 }
 @media (prefers-reduced-motion: reduce) { .layer-intro.pulse { animation: none; outline: 4px solid #ffaa00; } }
+
+/* "Làm quen" cards */
+.intro-title { font-size: 30px; }
+.intro-extra { display: flex; flex-direction: column; gap: 14px; }
+.piece-chips { display: flex; gap: 12px; }
+.piece-chip { flex: 1; font-size: 26px; padding: 16px; }
+.piece-chip.picked { background: var(--accent); color: #fff; }
+.turn-grid { display: flex; flex-direction: column; gap: 8px; }
+.turn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.turn-btn { height: 64px; font-size: 28px; font-weight: 800; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.intro-thumbs { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 8px; }
+.intro-thumb { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; min-width: 140px; font-size: 22px; font-weight: 800; border-radius: var(--radius); }
+button.intro-thumb { background: var(--bg, transparent); box-shadow: var(--shadow); padding: 6px 6px 12px; }
+.intro-thumb .thumb-cube { height: clamp(140px, 22vw, 220px); }
+.intro-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
+.intro-nav .pill { font-size: 22px; padding: 14px 20px; }
+.intro-nav .pill:disabled { opacity: 0.35; }
+.intro-dots { display: flex; gap: 8px; }
+.intro-dot { width: 16px; height: 16px; border-radius: 50%; background: var(--line); padding: 0; }
+.intro-dot.on { background: var(--accent); }

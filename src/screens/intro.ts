@@ -1,9 +1,162 @@
-import { el, header, rightSide, type Cleanup, type Deps } from "../ui";
+import { el, header, rightSide, findChild, type Cleanup, type Deps } from "../ui";
+import { INTRO_CARDS } from "../router";
+import { getLesson, facesInLesson } from "../data/lesson";
+import { createThumb } from "../cube/thumb";
+import { mountIntroPlayer, type IntroPlayer } from "../cube/intro-player";
+import { moveArrow, moveLabelVi, parseAlg, type Move } from "../cube/moves";
+import type { Focus } from "../cube/mask";
+import { introSay, moveSay, PIECE_SAY } from "../voice/phrases";
+import { layerRoute } from "./layers";
 
-/** "Làm quen" card n (1..INTRO_CARDS). Filled in by the next task. */
+const ALL: Focus = { regular: ["white-edges", "white-corners", "middle-edges", "yellow-edges", "yellow-corners"] };
+const PIECES: { key: keyof typeof PIECE_SAY; label: string; focus: Focus }[] = [
+  { key: "center", label: "Tâm", focus: { regular: [] } }, // centres are always coloured
+  { key: "edge", label: "Cạnh", focus: { regular: ["white-edges", "middle-edges", "yellow-edges"] } },
+  { key: "corner", label: "Góc", focus: { regular: ["white-corners", "yellow-corners"] } },
+];
+const TITLES = ["Tâm · Cạnh · Góc", "Tâm không bao giờ đổi chỗ", "Trắng ở dưới, vàng ở trên", "Thử xoay nhé", "Ba tầng là xong"];
+/** Card 2: a few turns to show that the centres never move. */
+const SHOW_ALG = "R U F' L D'";
+
+/** "Làm quen" card n (1..INTRO_CARDS): one picture, one short line, one spoken sentence. */
 export function renderIntro(root: HTMLElement, deps: Deps, childId: string, card: number): Cleanup {
+  const child = findChild(deps, childId);
+  const say = (t: string) => deps.speech.speak(t);
+  const go = (n: number) => deps.navigate({ name: "intro", childId, card: n });
+  const layers = getLesson().layers;
+
+  const cubeBox = el("div", { class: "case-cube-box intro-cube-box" });
+  const extra = el("div", { class: "intro-extra" });
+  let player: IntroPlayer | null = null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+
+  const bigCube = (focus: Focus) => {
+    player = mountIntroPlayer(cubeBox, focus);
+    const p = player;
+    cubeBox.append(el("button", { class: "pill view-reset", onclick: () => p.resetView() }, "🎯 Về góc chuẩn"));
+    return p;
+  };
+  const thumbs = (items: { node: HTMLElement; caption: string; onclick?: () => void }[]) =>
+    cubeBox.append(
+      el(
+        "div",
+        { class: "intro-thumbs" },
+        ...items.map((it) =>
+          el(it.onclick ? "button" : "div", { class: "intro-thumb", onclick: it.onclick ?? null }, it.node, el("span", {}, it.caption)),
+        ),
+      ),
+    );
+
+  if (card === 1) {
+    const p = bigCube(PIECES[0].focus);
+    const chips = PIECES.map((pc) =>
+      el("button", {
+        class: "pill piece-chip",
+        onclick: () => {
+          p.setFocus(pc.focus);
+          chips.forEach((c) => c.classList.toggle("picked", c === chipOf(pc.key)));
+          say(PIECE_SAY[pc.key]);
+        },
+      }, pc.label),
+    );
+    const chipOf = (k: string) => chips[PIECES.findIndex((pc) => pc.key === k)];
+    chips[0].classList.add("picked");
+    extra.append(el("div", { class: "piece-chips" }, ...chips));
+  } else if (card === 2) {
+    const p = bigCube(ALL);
+    const replay = () => {
+      p.reset();
+      void p.play(SHOW_ALG);
+    };
+    timer = setTimeout(replay, 900); // let the solved cube show first
+    extra.append(el("button", { class: "pill pill-main", onclick: replay }, "▶ Xem lại"));
+  } else if (card === 3) {
+    thumbs([
+      { node: createThumb("", ALL, "bottom"), caption: "Trắng ở dưới" },
+      { node: createThumb("", ALL, "top"), caption: "Vàng ở trên" },
+    ]);
+  } else if (card === 4) {
+    const p = bigCube(ALL);
+    const arrow = el("span", { class: "big-arrow" }, "👀");
+    const label = el("span", { class: "big-label" }, "Chạm một nút");
+    const note = el("span", { class: "big-notation" });
+    const now = el("div", { class: "now" }, arrow, el("span", { class: "now-text" }, label, note));
+    const turnBtn = (m: Move) =>
+      el("button", {
+        class: "ctl turn-btn",
+        ariaLabel: moveLabelVi(m),
+        onclick: () => {
+          p.turn(m);
+          arrow.textContent = moveArrow(m);
+          label.textContent = moveLabelVi(m);
+          note.textContent = m.text;
+          say(moveSay(m, false));
+        },
+      }, `${moveArrow(m)} ${m.text}`);
+    const rows = facesInLesson().map((f) => {
+      const [cw, ccw] = parseAlg(`${f} ${f}'`);
+      return el("div", { class: "turn-row" }, turnBtn(cw), turnBtn(ccw));
+    });
+    const back = el("button", {
+      class: "pill",
+      onclick: () => {
+        p.reset();
+        arrow.textContent = "👀";
+        label.textContent = "Chạm một nút";
+        note.textContent = "";
+      },
+    }, "↺ Về như cũ");
+    extra.append(now, el("div", { class: "turn-grid" }, ...rows), back);
+  } else {
+    thumbs(
+      layers.map((layer) => {
+        const last = layer.steps[layer.steps.length - 1].goalShow;
+        return {
+          node: createThumb(last.setup ?? "", last.focus, last.view),
+          caption: layer.title,
+          onclick: () => deps.navigate(layerRoute(layer, childId)),
+        };
+      }),
+    );
+  }
+
+  const dots = el(
+    "div",
+    { class: "intro-dots", ariaLabel: `Thẻ ${card} trên ${INTRO_CARDS}` },
+    ...Array.from({ length: INTRO_CARDS }, (_, i) =>
+      el("button", { class: `intro-dot${i + 1 === card ? " on" : ""}`, ariaLabel: `Thẻ ${i + 1}`, onclick: () => go(i + 1) }),
+    ),
+  );
+  const prev = el("button", { class: "pill", disabled: card === 1, onclick: () => go(card - 1) }, "‹ Lùi");
+  const next =
+    card < INTRO_CARDS
+      ? el("button", { class: "pill pill-main", onclick: () => go(card + 1) }, "Tiếp ›")
+      : el("button", { class: "pill pill-main", onclick: () => deps.navigate(layerRoute(layers[0], childId)) }, "Bắt đầu Tầng 1 ›");
+
   root.replaceChildren(
     header("Làm quen", () => deps.navigate({ name: "layers", childId }), rightSide(deps, childId)),
-    el("main", { class: "page" }, el("p", { class: "hint" }, `Thẻ ${card}`)),
+    el(
+      "main",
+      { class: "page case-page intro-page" },
+      cubeBox,
+      el(
+        "div",
+        { class: "case-side" },
+        el(
+          "p",
+          { class: "hold intro-title" },
+          el("span", {}, TITLES[card - 1]),
+          el("button", { class: "speak", ariaLabel: "Đọc", onclick: () => say(introSay(card, child)) }, "🔊"),
+        ),
+        extra,
+        el("div", { class: "intro-nav" }, prev, dots, next),
+      ),
+    ),
   );
+
+  say(introSay(card, child));
+  return () => {
+    if (timer) clearTimeout(timer);
+    (player as IntroPlayer | null)?.destroy();
+  };
 }

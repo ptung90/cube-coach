@@ -15,6 +15,21 @@ export const SIDE_COLORS_NOTE = "Màu có thể khác — {you} xem mảnh này 
 export const PRAISE = "Giỏi quá!";
 export const SOUND_ON = "Đã bật âm thanh";
 
+/** What each "Làm quen" card says when it opens (cards 1..5). */
+const INTRO_SAY = [
+  "Chạm vào tâm, cạnh, góc để xem từng loại mảnh.",
+  "Xoay mấy thì tâm vẫn ở yên. Màu tâm là màu của mặt đó.",
+  "Cầm khối cho tâm trắng ở dưới, tâm vàng ở trên. Mặt nhìn vào {you} là mặt trước.",
+  "{You} chạm vào nút để thử xoay từng mặt.",
+  "Mình giải từng tầng, từ dưới lên. Bắt đầu với tầng một nhé.",
+];
+export const introSay = (card: number, child: Child | undefined) => youSay(INTRO_SAY[card - 1], child);
+export const PIECE_SAY = {
+  center: "Tâm ở giữa mỗi mặt, chỉ có một màu.",
+  edge: "Cạnh có hai màu.",
+  corner: "Góc có ba màu.",
+} as const;
+
 export const pickAvatar = (child: Child | undefined) => youSay("Chọn một hình cho {you} nhé.", child);
 export const layersHello = (child: Child | undefined) => youSay("Chào {you}. {You} học tầng nào?", child);
 export const layerIntro = (layer: Layer) => layer.say;
@@ -30,7 +45,8 @@ const PEOPLE: (Child | undefined)[] = [undefined, { id: "", name: "", avatar: ""
 
 /** Every sentence the app can speak, without duplicates. */
 export function allPhrases(): string[] {
-  const out = new Set<string>([PRAISE, SOUND_ON]);
+  const out = new Set<string>([PRAISE, SOUND_ON, ...Object.values(PIECE_SAY)]);
+  for (const p of PEOPLE) INTRO_SAY.forEach((_, i) => out.add(introSay(i + 1, p)));
   for (const p of PEOPLE) out.add(layersHello(p)).add(pickAvatar(p));
   for (const layer of getLesson().layers) {
     out.add(layerIntro(layer));
