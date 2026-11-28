@@ -1,6 +1,7 @@
 import { el, type Deps } from "../ui";
 import type { Child } from "../store";
 import { youSay } from "../address";
+import { pickAvatar } from "../voice/phrases";
 
 export const AVATARS = [
   "🐯", "🐰", "🐼", "🦊", "🐸", "🐵", "🦁", "🐨",
@@ -79,4 +80,5 @@ export function openEditPerson(deps: Deps, child: Child, onDone: () => void): vo
     if (e.target === overlay) close();
   });
   document.body.append(overlay);
+  deps.speech.speak(pickAvatar(child));
 }

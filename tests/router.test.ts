@@ -1,4 +1,4 @@
-import { parseHash, toHash, resolveRoute, type Route } from "../src/router";
+import { parseHash, toHash, resolveRoute, INTRO_CARDS, type Route } from "../src/router";
 import { createStore } from "../src/store";
 import { getLesson } from "../src/data/lesson";
 
@@ -55,4 +55,26 @@ test("a malformed % sequence in the hash goes to children instead of throwing", 
 test("#/debug opens the voice check page", () => {
   expect(parseHash("#/debug")).toEqual({ name: "debug" });
   expect(toHash({ name: "debug" })).toBe("#/debug");
+});
+
+describe("intro route", () => {
+  const store = createStore(null);
+  const id = store.addChild("Bin", "🐯").id;
+  const lesson = getLesson();
+
+  test("round-trips as #/c/<child>/intro/<n>", () => {
+    const r: Route = { name: "intro", childId: "a1", card: 3 };
+    expect(toHash(r)).toBe("#/c/a1/intro/3");
+    expect(parseHash("#/c/a1/intro/3")).toEqual(r);
+  });
+  test("a card outside 1..5 or not a number opens card 1", () => {
+    for (const card of [0, 6, -1]) {
+      expect(resolveRoute({ name: "intro", childId: id, card }, store, lesson)).toEqual({ name: "intro", childId: id, card: 1 });
+    }
+    expect(resolveRoute(parseHash(`#/c/${id}/intro/abc`), store, lesson)).toEqual({ name: "intro", childId: id, card: 1 });
+    expect(resolveRoute({ name: "intro", childId: id, card: INTRO_CARDS }, store, lesson)).toEqual({ name: "intro", childId: id, card: 5 });
+  });
+  test("unknown person → children", () => {
+    expect(resolveRoute({ name: "intro", childId: "gone", card: 2 }, store, lesson)).toEqual({ name: "children" });
+  });
 });

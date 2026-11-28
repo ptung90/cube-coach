@@ -15,6 +15,7 @@ export const SIDE_COLORS_NOTE = "Màu có thể khác — {you} xem mảnh này 
 export const PRAISE = "Giỏi quá!";
 export const SOUND_ON = "Đã bật âm thanh";
 
+export const pickAvatar = (child: Child | undefined) => youSay("Chọn một hình cho {you} nhé.", child);
 export const layersHello = (child: Child | undefined) => youSay("Chào {you}. {You} học tầng nào?", child);
 export const layerIntro = (layer: Layer) => layer.say;
 export const stepIntro = (step: Step, child: Child | undefined) =>
@@ -30,7 +31,7 @@ const PEOPLE: (Child | undefined)[] = [undefined, { id: "", name: "", avatar: ""
 /** Every sentence the app can speak, without duplicates. */
 export function allPhrases(): string[] {
   const out = new Set<string>([PRAISE, SOUND_ON]);
-  for (const p of PEOPLE) out.add(layersHello(p));
+  for (const p of PEOPLE) out.add(layersHello(p)).add(pickAvatar(p));
   for (const layer of getLesson().layers) {
     out.add(layerIntro(layer));
     for (const step of layer.steps) {

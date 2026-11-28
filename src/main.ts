@@ -10,6 +10,7 @@ import { renderSteps } from "./screens/steps";
 import { renderCases } from "./screens/cases";
 import { renderCase } from "./screens/case";
 import { renderDebug } from "./screens/debug";
+import { renderIntro } from "./screens/intro";
 
 const root = document.getElementById("app")!;
 const store = defaultStore();
@@ -44,6 +45,7 @@ function render() {
     case "children": return renderChildren(root, deps);
     case "debug": return renderDebug(root, deps);
     case "layers": return renderLayers(root, deps, r.childId);
+    case "intro": cleanup = renderIntro(root, deps, r.childId, r.card); return;
     case "steps": return renderSteps(root, deps, r.childId, r.layerId);
     case "cases": return renderCases(root, deps, r.childId, r.layerId, r.stepId);
     case "case": cleanup = renderCase(root, deps, r.childId, r.layerId, r.stepId, r.caseId); return;
