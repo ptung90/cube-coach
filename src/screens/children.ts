@@ -1,7 +1,6 @@
 import { el, header, type Deps } from "../ui";
 import { pronoun } from "../address";
-
-const AVATARS = ["🐯", "🐰", "🐼", "🦊", "🐸", "🐵", "🦁", "🐨"];
+import { AVATARS, openEditPerson } from "./edit-person";
 
 /** Ask for a 4-digit birth year; empty or invalid → undefined (treated as a child). */
 function askBirthYear(name: string): number | undefined {
@@ -12,16 +11,22 @@ function askBirthYear(name: string): number | undefined {
 }
 
 export function renderChildren(root: HTMLElement, deps: Deps) {
+  const rerender = () => renderChildren(root, deps);
   const kids = deps.store.listChildren();
   const list = el("div", { class: "kids" });
   for (const k of kids) {
     list.append(
       el(
-        "button",
-        { class: "kid", onclick: () => deps.navigate({ name: "layers", childId: k.id }) },
-        el("span", { class: "kid-avatar" }, k.avatar),
-        el("span", { class: "kid-name" }, k.name),
-        el("span", { class: "kid-year" }, k.birthYear ? `${k.birthYear} · gọi là “${pronoun(k)}”` : "gọi là “con”"),
+        "div",
+        { class: "kid-wrap" },
+        el(
+          "button",
+          { class: "kid", onclick: () => deps.navigate({ name: "layers", childId: k.id }) },
+          el("span", { class: "kid-avatar" }, k.avatar),
+          el("span", { class: "kid-name" }, k.name),
+          el("span", { class: "kid-year" }, k.birthYear ? `${k.birthYear} · gọi là “${pronoun(k)}”` : "gọi là “con”"),
+        ),
+        el("button", { class: "kid-edit", ariaLabel: `Đổi hình của ${k.name}`, onclick: () => openEditPerson(deps, k, rerender) }, "✏️"),
       ),
     );
   }
@@ -35,8 +40,9 @@ export function renderChildren(root: HTMLElement, deps: Deps) {
           if (!name) return;
           const birthYear = askBirthYear(name);
           const avatar = AVATARS[deps.store.listChildren().length % AVATARS.length];
-          deps.store.addChild(name, avatar, birthYear);
-          renderChildren(root, deps);
+          const child = deps.store.addChild(name, avatar, birthYear);
+          rerender();
+          openEditPerson(deps, child, rerender); // let the new person pick their own picture
         },
       },
       el("span", { class: "kid-avatar" }, "＋"),

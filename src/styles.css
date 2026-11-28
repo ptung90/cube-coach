@@ -132,3 +132,30 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 }
 .who-name { font-size: 15px; font-weight: 700; color: var(--muted); max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kid-year { font-size: 16px; color: var(--muted); }
+
+/* edit person */
+.kid-wrap { position: relative; }
+.kid-edit {
+  position: absolute; top: -10px; right: -10px; width: 52px; height: 52px; border-radius: 50%;
+  background: var(--card); box-shadow: var(--shadow); font-size: 24px;
+}
+.sheet-backdrop {
+  position: fixed; inset: 0; z-index: 10; background: rgba(43, 33, 64, 0.45);
+  display: grid; place-items: center; padding: 16px;
+}
+.sheet {
+  width: min(560px, 100%); max-height: calc(100vh - 32px); overflow: auto;
+  background: var(--bg); border-radius: 28px; padding: 18px; display: flex; flex-direction: column; gap: 14px;
+}
+.sheet-head { display: flex; align-items: center; gap: 14px; font-size: 26px; }
+.edit-preview {
+  width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--card); box-shadow: var(--shadow); font-size: 64px; line-height: 1;
+}
+.avatar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; }
+.avatar-pick { height: 64px; border-radius: 18px; background: var(--card); font-size: 38px; line-height: 1; border: 3px solid transparent; }
+.avatar-pick.picked { border-color: var(--accent); background: #ffe3d6; }
+.edit-row { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; }
+.edit-input { font: inherit; font-size: 22px; padding: 10px 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--card); min-width: 0; }
+.sheet-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.pill-main { background: var(--accent); color: #fff; }

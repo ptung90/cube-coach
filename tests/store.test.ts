@@ -78,3 +78,23 @@ test("birth year is stored with the child", () => {
   st.addChild("Bố", "🦁", 1988);
   expect(createStore(s).listChildren().map((c) => c.birthYear)).toEqual([2019, 1988]);
 });
+
+test("updateChild changes avatar, name and birth year and persists", () => {
+  const s = new MemStorage();
+  const st = createStore(s);
+  const bin = st.addChild("Bin", "🐯", 2019);
+  st.toggleLearned(bin.id, "k");
+  st.updateChild(bin.id, { avatar: "🦄" });
+  st.updateChild(bin.id, { name: "Bin Bin", birthYear: 2018 });
+  const again = createStore(s);
+  expect(again.listChildren()[0]).toEqual({ id: bin.id, name: "Bin Bin", avatar: "🦄", birthYear: 2018 });
+  expect(again.isLearned(bin.id, "k")).toBe(true);
+});
+
+test("updateChild can clear the birth year and ignores unknown ids", () => {
+  const st = createStore(new MemStorage());
+  const bin = st.addChild("Bin", "🐯", 2019);
+  st.updateChild(bin.id, { birthYear: undefined });
+  expect(st.listChildren()[0].birthYear).toBeUndefined();
+  expect(() => st.updateChild("nope", { avatar: "🦄" })).not.toThrow();
+});

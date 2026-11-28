@@ -3,6 +3,8 @@ export type Child = { id: string; name: string; avatar: string; birthYear?: numb
 export type Store = {
   listChildren(): Child[];
   addChild(name: string, avatar: string, birthYear?: number): Child;
+  /** Only the keys present in `patch` change; `birthYear: undefined` clears the year. */
+  updateChild(id: string, patch: Partial<Pick<Child, "name" | "avatar" | "birthYear">>): void;
   removeChild(id: string): void;
   isLearned(childId: string, caseKey: string): boolean;
   toggleLearned(childId: string, caseKey: string): boolean;
@@ -45,6 +47,17 @@ export function createStore(storage: Storage | null): Store {
       data.children.push(child);
       save();
       return { ...child };
+    },
+    updateChild(id, patch) {
+      const c = data.children.find((k) => k.id === id);
+      if (!c) return;
+      if (patch.name !== undefined) c.name = patch.name;
+      if (patch.avatar !== undefined) c.avatar = patch.avatar;
+      if ("birthYear" in patch) {
+        if (patch.birthYear) c.birthYear = patch.birthYear;
+        else delete c.birthYear;
+      }
+      save();
     },
     removeChild(id) {
       data.children = data.children.filter((c) => c.id !== id);
