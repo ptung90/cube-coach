@@ -162,3 +162,10 @@ describe("goal pictures 3x3", () => {
     expect(bottom).toEqual(["white-cross", "white-corners", "middle-edges"]);
   });
 });
+
+describe.each([["3x3"], ["2x2"]] as [CubeKind][])("case setups are not already finished (%s)", (cube) => {
+  const cases = getLesson(cube).layers.flatMap((l) => l.steps.flatMap((s) => s.cases.map((c) => [`${l.id}/${s.id}/${c.id}`, s, c] as const)));
+  test.each(cases)("%s", async (_k, step, c) => {
+    expect(await meets(await applyFromStartOf(caseSetup(c), cube), c.goal ?? step.goal)).toBe(false);
+  });
+});

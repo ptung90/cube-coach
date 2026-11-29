@@ -98,6 +98,7 @@
           "title": "Góc vàng về chỗ",
           "say": "Bước một. Xoay mặt trên tìm góc vàng đúng chỗ, rồi đưa các góc còn lại về chỗ.",
           "sideColors": true,
+          "sideNote": "Màu có thể khác — {you} xem góc vàng trùng màu với hàng dưới.",
           "focus": {
             "regular": [
               "yellow-corners"
@@ -136,7 +137,7 @@
               "id": "none",
               "name": "Chưa góc nào đúng",
               "hold": "Xoay mặt trên mà không thấy đúng một góc nào thì cầm cách nào cũng được, làm một lần rồi xem lại",
-              "setup": "U R U' L' U R' U' L U B U' F' U B' U' F",
+              "setup": "F R U' R' U' R U R' F' R U R' U' R' F R F'",
               "alg": "U R U' L' U R' U' L",
               "next": "one"
             }

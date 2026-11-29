@@ -102,3 +102,12 @@ test("place rule: turn the top to the first spot with exactly one corner right, 
   }
   expect(worst).toBeLessThanOrEqual(3);
 });
+
+import { stepSideNote } from "../src/voice/phrases";
+
+test("on the yellow-corner place step the side note points at the row below, not the corner beside", () => {
+  const place = lesson.layers[1].steps.find((s) => s.id === "yellow-corners-place")!;
+  expect(stepSideNote(place, "2x2")).toMatch(/hàng dưới/);
+  const white = lesson.layers[0].steps[0];
+  expect(stepSideNote(white, "2x2")).toMatch(/góc bên cạnh/);
+});

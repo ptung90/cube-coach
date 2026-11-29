@@ -5,7 +5,7 @@ import { youSay } from "../address";
 import { findStep, findCase, caseSetup, caseKey } from "../data/lesson";
 import { mountCasePlayer } from "../cube/player";
 import { moveArrow, moveLabelVi, type Move } from "../cube/moves";
-import { sideColorsNote, PRAISE, caseHold, caseIntro, moveSay, repeatIntro } from "../voice/phrases";
+import { stepSideNote, PRAISE, caseHold, caseIntro, moveSay, repeatIntro } from "../voice/phrases";
 
 export function renderCase(
   root: HTMLElement,
@@ -83,7 +83,7 @@ export function renderCase(
         "div",
         { class: "case-side" },
         holdLine,
-        step.sideColors ? el("p", { class: "hint side-colors" }, you(sideColorsNote(cube))) : null,
+        step.sideColors ? el("p", { class: "hint side-colors" }, you(stepSideNote(step, cube))) : null,
         c.note ? el("p", { class: "hint note" }, c.note) : null,
         now,
         strip,

@@ -5,7 +5,7 @@ import { findLayer, findStep, caseSetup, caseKey } from "../data/lesson";
 import { createThumb } from "../cube/thumb";
 import type { Step } from "../data/types";
 import { youSay } from "../address";
-import { SIDE_COLORS_NOTE, sideColorsNote, stepIntro } from "../voice/phrases";
+import { SIDE_COLORS_NOTE, stepSideNote, stepIntro } from "../voice/phrases";
 
 export { SIDE_COLORS_NOTE };
 
@@ -25,7 +25,7 @@ export function renderCases(root: HTMLElement, deps: Deps, childId: string, laye
   const layer = findLayer(layerId, cube)!;
   const step = findStep(layerId, stepId, cube)!;
   const child = findChild(deps, childId);
-  const sideNote = youSay(sideColorsNote(cube), child);
+  const sideNote = youSay(stepSideNote(step, cube), child);
   const back = () =>
     layer.steps.length === 1
       ? deps.navigate({ name: "layers", childId, ...on })

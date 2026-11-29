@@ -16,6 +16,8 @@ export const SIDE_COLORS_NOTE = "Màu có thể khác — {you} xem mảnh này 
 /** The 2×2 has no centres: side colours are matched against the neighbouring corner. */
 const SIDE_COLORS_NOTE_2X2 = "Màu có thể khác — {you} xem góc này trùng màu với góc bên cạnh.";
 export const sideColorsNote = (cube: CubeKind): string => (cube === "2x2" ? SIDE_COLORS_NOTE_2X2 : SIDE_COLORS_NOTE);
+/** The side-colour note of one step: its own, or the cube's usual one. */
+export const stepSideNote = (step: Step, cube: CubeKind): string => step.sideNote ?? sideColorsNote(cube);
 export const PRAISE = "Giỏi quá!";
 export const SOUND_ON = "Đã bật âm thanh";
 
@@ -47,7 +49,7 @@ export const pickAvatar = (child: Child | undefined) => youSay("Chọn một hì
 export const layersHello = (child: Child | undefined) => youSay("Chào {you}. {You} học tầng nào?", child);
 export const layerIntro = (layer: Layer) => layer.say;
 export const stepIntro = (step: Step, child: Child | undefined, cube: CubeKind = "3x3") =>
-  step.say + (step.sideColors ? " " + youSay(sideColorsNote(cube), child) : "");
+  step.say + (step.sideColors ? " " + youSay(stepSideNote(step, cube), child) : "");
 export const caseHold = (c: Case) => c.hold;
 export const caseIntro = (c: Case) => [c.hold, c.note].filter(Boolean).join(". ");
 export const moveSay = (m: Move, last: boolean) => (last ? `${moveLabelVi(m)}. Xong rồi!` : moveLabelVi(m));

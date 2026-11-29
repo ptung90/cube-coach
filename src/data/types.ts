@@ -10,6 +10,8 @@ export type Step = {
   title: string;
   say: string;
   sideColors: boolean;
+  /** Overrides the cube's usual side-colour note for this step ({you} is filled in). */
+  sideNote?: string;
   focus: Focus;
   keep: PieceSelector[];
   goal: Goal;
