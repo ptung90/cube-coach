@@ -1,6 +1,7 @@
 import { TwistyPlayer } from "cubing/twisty";
 import { ORIENT } from "./orient";
 import { buildMask, type Focus } from "./mask";
+import { cubeScale, puzzleId, type CubeKind } from "./kind";
 import { parseAlg, type Move } from "./moves";
 import { moveMs } from "./controller";
 import { VIEW } from "./thumb";
@@ -84,9 +85,9 @@ export function createIntroDriver(view: { show(cmd: IntroCmd): void }): IntroDri
 export type IntroPlayer = IntroDriver & { setFocus(f: Focus): void; resetView(): void };
 
 /** Big draggable cube for the "Làm quen" cards (no mirror, no move list). */
-export function mountIntroPlayer(host: HTMLElement, focus: Focus): IntroPlayer {
+export function mountIntroPlayer(host: HTMLElement, focus: Focus, cube: CubeKind = "3x3"): IntroPlayer {
   const player = new TwistyPlayer({
-    puzzle: "3x3x3",
+    puzzle: puzzleId(cube),
     experimentalSetupAlg: ORIENT,
     alg: "",
     controlPanel: "none",
@@ -96,9 +97,10 @@ export function mountIntroPlayer(host: HTMLElement, focus: Focus): IntroPlayer {
     cameraLatitude: VIEW.latitude,
     cameraLongitude: VIEW.longitude,
     cameraLatitudeLimit: 50,
+    cameraDistance: 6 * cubeScale(cube), // cubing.js default distance, scaled per cube
   } as ConstructorParameters<typeof TwistyPlayer>[0]);
   const setFocus = (f: Focus) => {
-    (player as unknown as { experimentalStickeringMaskOrbits: unknown }).experimentalStickeringMaskOrbits = buildMask(f);
+    (player as unknown as { experimentalStickeringMaskOrbits: unknown }).experimentalStickeringMaskOrbits = buildMask(f, cube);
   };
   setFocus(focus);
   player.className = "case-cube";

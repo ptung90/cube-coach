@@ -5,6 +5,7 @@ import { parseAlg, type Move } from "./moves";
 import { createCaseController, type CaseController } from "./controller";
 import { VIEW } from "./thumb";
 import { addMirrors } from "./mirrors";
+import { cubeScale, puzzleId, type CubeKind } from "./kind";
 
 /** cubing.js default camera distance, and the one used while mirrors are shown. */
 const DEFAULT_DISTANCE = 6;
@@ -13,11 +14,12 @@ const MIRROR_DISTANCE = 8.5;
 export type CasePlayer = CaseController & { moves: Move[]; resetView(): void; setMirror(on: boolean): void };
 
 /** Mounts a large 3D cube in `host` and returns a controller that drives it. */
-export function mountCasePlayer(host: HTMLElement, opts: { setup: string; alg: string; focus: Focus; mirror: boolean }): CasePlayer {
+export function mountCasePlayer(host: HTMLElement, opts: { setup: string; alg: string; focus: Focus; mirror: boolean; cube?: CubeKind }): CasePlayer {
+  const cube = opts.cube ?? "3x3";
   const moves = parseAlg(opts.alg);
   const base = `${ORIENT} ${opts.setup}`.trim();
   const player = new TwistyPlayer({
-    puzzle: "3x3x3",
+    puzzle: puzzleId(cube),
     experimentalSetupAlg: base,
     alg: "",
     controlPanel: "none",
@@ -31,7 +33,7 @@ export function mountCasePlayer(host: HTMLElement, opts: { setup: string; alg: s
     cameraLatitudeLimit: 50,
   } as ConstructorParameters<typeof TwistyPlayer>[0]);
   (player as unknown as { experimentalStickeringMaskOrbits: unknown }).experimentalStickeringMaskOrbits =
-    buildMask(opts.focus);
+    buildMask(opts.focus, cube);
   player.className = "case-cube";
   host.append(player);
 
@@ -40,9 +42,9 @@ export function mountCasePlayer(host: HTMLElement, opts: { setup: string; alg: s
   let mirrorWanted = opts.mirror;
   const applyMirror = async () => {
     // Step back a little so the mirrors fit in the view.
-    player.cameraDistance = mirrorWanted ? MIRROR_DISTANCE : DEFAULT_DISTANCE;
+    player.cameraDistance = (mirrorWanted ? MIRROR_DISTANCE : DEFAULT_DISTANCE) * cubeScale(cube);
     if (mirrorWanted && !removeMirrors) {
-      const remove = await addMirrors(player);
+      const remove = await addMirrors(player, cube);
       if (mirrorWanted && !removeMirrors) removeMirrors = remove;
       else remove();
     } else if (!mirrorWanted && removeMirrors) {

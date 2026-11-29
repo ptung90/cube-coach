@@ -1,10 +1,11 @@
 import type { TwistyPlayer } from "cubing/twisty";
 import { Mesh, MeshBasicMaterial, PlaneGeometry, type Object3D } from "three/src/Three.js";
 import { Reflector } from "../vendor/reflector.js";
+import { cubeScale, type CubeKind } from "./kind";
 
 /** Mirrors live on this layer: the main camera sees them, the mirrors' own cameras do not. */
 const MIRROR_LAYER = 1;
-/** The cube is about 1 unit wide, centred on the origin. */
+/** The 3×3 is about 1 unit wide, centred on the origin; other cubes scale by cubeScale. */
 const GAP = 1.05; // distance from the centre to each mirror
 const SIZE = 1.7; // mirror width and height
 
@@ -20,9 +21,9 @@ async function firstVantage(player: TwistyPlayer): Promise<Vantage> {
 }
 
 /** One framed mirror facing the cube. */
-function mirror(place: (o: Object3D) => void): Object3D[] {
-  const glass = new Reflector(new PlaneGeometry(SIZE, SIZE), { color: 0xc9d3da, textureWidth: 1024, textureHeight: 1024 });
-  const frame = new Mesh(new PlaneGeometry(SIZE + 0.08, SIZE + 0.08), new MeshBasicMaterial({ color: 0x9aa7b0 }));
+function mirror(size: number, place: (o: Object3D) => void): Object3D[] {
+  const glass = new Reflector(new PlaneGeometry(size, size), { color: 0xc9d3da, textureWidth: 1024, textureHeight: 1024 });
+  const frame = new Mesh(new PlaneGeometry(size + 0.08, size + 0.08), new MeshBasicMaterial({ color: 0x9aa7b0 }));
   place(glass);
   place(frame);
   frame.translateZ(-0.005); // just behind the glass
@@ -34,18 +35,21 @@ function mirror(place: (o: Object3D) => void): Object3D[] {
  * Adds real mirrors behind, left of and below the cube inside the player's own 3D scene,
  * so the three hidden faces can be seen. Returns a function that removes them.
  */
-export async function addMirrors(player: TwistyPlayer): Promise<() => void> {
+export async function addMirrors(player: TwistyPlayer, cube: CubeKind = "3x3"): Promise<() => void> {
+  const k = cubeScale(cube);
+  const gap = GAP * k;
+  const size = SIZE * k;
   const vantage = await firstVantage(player);
   const scene = await vantage.scene!.scene();
   (await vantage.camera()).layers.enable(MIRROR_LAYER);
   const parts = [
-    ...mirror((o) => o.position.set(0, 0, -GAP)), // behind: back face
-    ...mirror((o) => {
-      o.position.set(-GAP, 0, 0); // left: left face
+    ...mirror(size, (o) => o.position.set(0, 0, -gap)), // behind: back face
+    ...mirror(size, (o) => {
+      o.position.set(-gap, 0, 0); // left: left face
       o.rotation.y = Math.PI / 2;
     }),
-    ...mirror((o) => {
-      o.position.set(0, -GAP, 0); // below: bottom face
+    ...mirror(size, (o) => {
+      o.position.set(0, -gap, 0); // below: bottom face
       o.rotation.x = -Math.PI / 2;
     }),
   ];
