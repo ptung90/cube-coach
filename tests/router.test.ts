@@ -1,6 +1,5 @@
-import { parseHash, toHash, resolveRoute, INTRO_CARDS, type Route } from "../src/router";
+import { parseHash, toHash, resolveRoute, introCards, cubeOf, cubeField, type Route } from "../src/router";
 import { createStore } from "../src/store";
-import { getLesson } from "../src/data/lesson";
 
 const routes: Route[] = [
   { name: "children" },
@@ -23,27 +22,26 @@ test("unknown or empty hash goes to children", () => {
 describe("resolveRoute falls back to the nearest valid parent", () => {
   const store = createStore(null);
   const child = store.addChild("Bin", "🐯");
-  const lesson = getLesson();
   const id = child.id;
 
   test("missing child → children", () => {
-    expect(resolveRoute({ name: "layers", childId: "gone" }, store, lesson)).toEqual({ name: "children" });
-    expect(resolveRoute({ ...routes[4], childId: "gone" } as Route, store, lesson)).toEqual({ name: "children" });
+    expect(resolveRoute({ name: "layers", childId: "gone" }, store)).toEqual({ name: "children" });
+    expect(resolveRoute({ ...routes[4], childId: "gone" } as Route, store)).toEqual({ name: "children" });
   });
   test("missing layer → layers", () => {
-    expect(resolveRoute({ name: "steps", childId: id, layerId: "nope" }, store, lesson)).toEqual({ name: "layers", childId: id });
+    expect(resolveRoute({ name: "steps", childId: id, layerId: "nope" }, store)).toEqual({ name: "layers", childId: id });
   });
   test("missing step → steps", () => {
-    expect(resolveRoute({ name: "cases", childId: id, layerId: "layer-3", stepId: "nope" }, store, lesson))
+    expect(resolveRoute({ name: "cases", childId: id, layerId: "layer-3", stepId: "nope" }, store))
       .toEqual({ name: "steps", childId: id, layerId: "layer-3" });
   });
   test("missing case → cases", () => {
-    expect(resolveRoute({ name: "case", childId: id, layerId: "layer-3", stepId: "yellow-cross", caseId: "nope" }, store, lesson))
+    expect(resolveRoute({ name: "case", childId: id, layerId: "layer-3", stepId: "yellow-cross", caseId: "nope" }, store))
       .toEqual({ name: "cases", childId: id, layerId: "layer-3", stepId: "yellow-cross" });
   });
   test("valid route is unchanged", () => {
     const r: Route = { name: "case", childId: id, layerId: "layer-3", stepId: "yellow-cross", caseId: "L" };
-    expect(resolveRoute(r, store, lesson)).toEqual(r);
+    expect(resolveRoute(r, store)).toEqual(r);
   });
 });
 
@@ -60,7 +58,6 @@ test("#/debug opens the voice check page", () => {
 describe("intro route", () => {
   const store = createStore(null);
   const id = store.addChild("Bin", "🐯").id;
-  const lesson = getLesson();
 
   test("round-trips as #/c/<child>/intro/<n>", () => {
     const r: Route = { name: "intro", childId: "a1", card: 3 };
@@ -69,13 +66,13 @@ describe("intro route", () => {
   });
   test("a card outside 1..5 or not a number opens card 1", () => {
     for (const card of [0, 6, -1]) {
-      expect(resolveRoute({ name: "intro", childId: id, card }, store, lesson)).toEqual({ name: "intro", childId: id, card: 1 });
+      expect(resolveRoute({ name: "intro", childId: id, card }, store)).toEqual({ name: "intro", childId: id, card: 1 });
     }
-    expect(resolveRoute(parseHash(`#/c/${id}/intro/abc`), store, lesson)).toEqual({ name: "intro", childId: id, card: 1 });
-    expect(resolveRoute({ name: "intro", childId: id, card: INTRO_CARDS }, store, lesson)).toEqual({ name: "intro", childId: id, card: 5 });
+    expect(resolveRoute(parseHash(`#/c/${id}/intro/abc`), store)).toEqual({ name: "intro", childId: id, card: 1 });
+    expect(resolveRoute({ name: "intro", childId: id, card: introCards("3x3") }, store)).toEqual({ name: "intro", childId: id, card: 5 });
   });
   test("unknown person → children", () => {
-    expect(resolveRoute({ name: "intro", childId: "gone", card: 2 }, store, lesson)).toEqual({ name: "children" });
+    expect(resolveRoute({ name: "intro", childId: "gone", card: 2 }, store)).toEqual({ name: "children" });
   });
 });
 
@@ -83,4 +80,44 @@ test("intro hash without a card number or with a trailing slash still opens the 
   expect(parseHash("#/c/a1/intro")).toMatchObject({ name: "intro", childId: "a1" });
   expect(parseHash("#/c/a1/intro/")).toMatchObject({ name: "intro", childId: "a1" });
   expect(parseHash("#/c/a1/intro/2/")).toEqual({ name: "intro", childId: "a1", card: 2 });
+});
+
+describe("2x2 routes", () => {
+  const two: [Route, string][] = [
+    [{ name: "layers", childId: "a1", cube: "2x2" }, "#/c/a1/2x2"],
+    [{ name: "intro", childId: "a1", card: 3, cube: "2x2" }, "#/c/a1/2x2/intro/3"],
+    [{ name: "steps", childId: "a1", layerId: "layer-2", cube: "2x2" }, "#/c/a1/2x2/l/layer-2"],
+    [{ name: "cases", childId: "a1", layerId: "layer-2", stepId: "yellow-corners-place", cube: "2x2" }, "#/c/a1/2x2/l/layer-2/s/yellow-corners-place"],
+    [{ name: "case", childId: "a1", layerId: "layer-2", stepId: "yellow-corners-place", caseId: "one", cube: "2x2" }, "#/c/a1/2x2/l/layer-2/s/yellow-corners-place/k/one"],
+  ];
+  test.each(two)("%o ↔ %s", (r, h) => {
+    expect(toHash(r)).toBe(h);
+    expect(parseHash(h)).toEqual(r);
+  });
+  test("3x3 routes never carry a cube field", () => {
+    for (const r of routes) expect("cube" in parseHash(toHash(r))).toBe(false);
+  });
+  test("cubeOf and cubeField", () => {
+    expect(cubeOf({ name: "layers", childId: "a1" })).toBe("3x3");
+    expect(cubeOf(two[0][0])).toBe("2x2");
+    expect(cubeField("3x3")).toEqual({});
+    expect(cubeField("2x2")).toEqual({ cube: "2x2" });
+    expect(introCards("2x2")).toBe(4);
+    expect(introCards("3x3")).toBe(5);
+  });
+
+  const store = createStore(null);
+  const id = store.addChild("Bin", "🐯").id;
+  test("2x2 intro has 4 cards: card 5 opens card 1 (3x3 keeps card 5)", () => {
+    expect(resolveRoute({ name: "intro", childId: id, card: 5, cube: "2x2" }, store)).toEqual({ name: "intro", childId: id, card: 1, cube: "2x2" });
+    expect(resolveRoute({ name: "intro", childId: id, card: 5 }, store)).toEqual({ name: "intro", childId: id, card: 5 });
+  });
+  test("ids are looked up in the 2x2 lesson and fall back within 2x2", () => {
+    expect(resolveRoute(parseHash(`#/c/${id}/2x2/l/layer-3`), store)).toEqual({ name: "layers", childId: id, cube: "2x2" });
+    expect(resolveRoute(parseHash(`#/c/${id}/2x2/l/layer-2/s/yellow-corners-place/k/nope`), store))
+      .toEqual({ name: "cases", childId: id, layerId: "layer-2", stepId: "yellow-corners-place", cube: "2x2" });
+    expect(resolveRoute(parseHash(`#/c/${id}/2x2/l/layer-1/s/daisy`), store)).toEqual({ name: "steps", childId: id, layerId: "layer-1", cube: "2x2" });
+    const ok = parseHash(`#/c/${id}/2x2/l/layer-2/s/yellow-corners-twist/k/demo`);
+    expect(resolveRoute(ok, store)).toEqual(ok);
+  });
 });

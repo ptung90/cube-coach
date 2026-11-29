@@ -1,3 +1,5 @@
+import type { CubeKind } from "./cube/kind";
+
 export type Child = { id: string; name: string; avatar: string; birthYear?: number };
 
 export type Store = {
@@ -14,9 +16,17 @@ export type Store = {
   /** Show the hidden faces (back, left, bottom) floating next to the big cube. */
   mirrorOn(): boolean;
   setMirrorOn(on: boolean): void;
+  /** The cube this person used last (3×3 until they pick the 2×2). */
+  lastCube(childId: string): CubeKind;
+  setLastCube(childId: string, cube: CubeKind): void;
 };
 
-type Data = { children: Child[]; learned: Record<string, string[]>; settings?: { sound?: boolean; mirror?: boolean } };
+type Data = {
+  children: Child[];
+  learned: Record<string, string[]>;
+  settings?: { sound?: boolean; mirror?: boolean };
+  lastCube?: Record<string, CubeKind>;
+};
 
 const KEY = "cube-coach:v1";
 
@@ -67,6 +77,7 @@ export function createStore(storage: Storage | null): Store {
     removeChild(id) {
       data.children = data.children.filter((c) => c.id !== id);
       delete data.learned[id];
+      if (data.lastCube) delete data.lastCube[id];
       save();
     },
     isLearned: (childId, caseKey) => (data.learned[childId] ?? []).includes(caseKey),
@@ -86,6 +97,11 @@ export function createStore(storage: Storage | null): Store {
     mirrorOn: () => data.settings?.mirror !== false,
     setMirrorOn(on) {
       data.settings = { ...data.settings, mirror: on };
+      save();
+    },
+    lastCube: (childId) => (data.lastCube?.[childId] === "2x2" ? "2x2" : "3x3"),
+    setLastCube(childId, cube) {
+      data.lastCube = { ...data.lastCube, [childId]: cube };
       save();
     },
     countLearned: (childId, caseKeys) => caseKeys.filter((k) => (data.learned[childId] ?? []).includes(k)).length,

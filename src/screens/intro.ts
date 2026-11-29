@@ -1,5 +1,7 @@
 import { el, header, rightSide, findChild, type Cleanup, type Deps } from "../ui";
-import { INTRO_CARDS } from "../router";
+import { introCards } from "../router";
+
+const INTRO_CARDS = introCards("3x3");
 import { getLesson, facesInLesson } from "../data/lesson";
 import { createThumb } from "../cube/thumb";
 import { mountIntroPlayer, type IntroPlayer } from "../cube/intro-player";

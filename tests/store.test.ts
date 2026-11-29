@@ -115,3 +115,22 @@ test("mirror (hidden faces) setting defaults to on and persists", () => {
   expect(createStore(s).mirrorOn()).toBe(false);
   expect(createStore(s).soundOn()).toBe(true);
 });
+
+test("lastCube: 3x3 by default, remembered, cleared when the person is removed", () => {
+  const s = new MemStorage();
+  const a = createStore(s);
+  const bin = a.addChild("Bin", "🐯");
+  expect(a.lastCube(bin.id)).toBe("3x3");
+  a.setLastCube(bin.id, "2x2");
+  expect(createStore(s).lastCube(bin.id)).toBe("2x2");
+  a.removeChild(bin.id);
+  expect(createStore(s).lastCube(bin.id)).toBe("3x3");
+});
+
+test("2x2 stars do not count towards 3x3 stars", () => {
+  const st = createStore(new MemStorage());
+  const c = st.addChild("Bin", "🐯");
+  st.toggleLearned(c.id, "2x2/layer-1/white-corners/right");
+  expect(st.countLearned(c.id, ["layer-1/white-corners/right"])).toBe(0);
+  expect(st.countLearned(c.id, ["2x2/layer-1/white-corners/right"])).toBe(1);
+});

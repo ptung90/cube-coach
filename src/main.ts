@@ -2,7 +2,6 @@ import "./styles.css";
 import { defaultStore } from "./store";
 import { defaultSpeech, applyVoiceUi } from "./speech";
 import { parseHash, toHash, resolveRoute, type Route } from "./router";
-import { getLesson } from "./data/lesson";
 import type { Cleanup, Deps } from "./ui";
 import { renderChildren } from "./screens/children";
 import { renderLayers } from "./screens/layers";
@@ -37,7 +36,7 @@ function render() {
   cleanup = undefined;
   speech.cancel();
   const asked = parseHash(location.hash);
-  const r = resolveRoute(asked, store, getLesson());
+  const r = resolveRoute(asked, store);
   if (toHash(r) !== toHash(asked) && location.hash !== "") {
     history.replaceState(null, "", toHash(r));
   }
