@@ -1,8 +1,9 @@
 import { getLesson, caseSetup } from "../src/data/lesson";
-import { applyFromStart, meets, type Goal } from "../src/cube/pattern";
+import { applyFromStart, applyFromStart as applyFromStartOf, meets, type Goal } from "../src/cube/pattern";
 import { parseAlg, expandRepeat } from "../src/cube/moves";
-import { resolvePieces } from "../src/cube/pieces";
+import { resolvePieces, resolvePieces as resolvePiecesOf } from "../src/cube/pieces";
 import type { Case, Step } from "../src/data/types";
+import type { CubeKind } from "../src/cube/kind";
 
 const lesson = getLesson();
 const AUFS = ["", "U", "U2", "U'"];
@@ -20,22 +21,36 @@ const continuations = (alg: string) => [
   ...[1, 2, 3].map((k) => relabelY(alg, k)),
 ];
 
-const EXPECTED_STEPS: Record<string, string[]> = {
-  "layer-1": ["daisy", "white-cross", "white-corners"],
-  "layer-2": ["middle-edges"],
-  "layer-3": ["yellow-cross", "yellow-edges", "yellow-corners-place", "yellow-corners-twist"],
+const EXPECTED_STEPS: Record<CubeKind, Record<string, string[]>> = {
+  "3x3": {
+    "layer-1": ["daisy", "white-cross", "white-corners"],
+    "layer-2": ["middle-edges"],
+    "layer-3": ["yellow-cross", "yellow-edges", "yellow-corners-place", "yellow-corners-twist"],
+  },
+  "2x2": {
+    "layer-1": ["white-corners"],
+    "layer-2": ["yellow-corners-place", "yellow-corners-twist"],
+  },
 };
-const SIDE_COLOR_STEPS = ["white-cross", "white-corners", "middle-edges", "yellow-edges", "yellow-corners-place"];
+const SIDE_COLOR_STEPS: Record<CubeKind, string[]> = {
+  "3x3": ["white-cross", "white-corners", "middle-edges", "yellow-edges", "yellow-corners-place"],
+  "2x2": ["white-corners", "yellow-corners-place"],
+};
 
-test("structure: 3 layers with the agreed steps, unique ids", () => {
-  expect(lesson.layers.map((l) => l.id)).toEqual(["layer-1", "layer-2", "layer-3"]);
+describe.each([["3x3"], ["2x2"]] as [CubeKind][])("lesson %s", (cube) => {
+const lesson = getLesson(cube);
+const applyFromStart = (alg: string) => applyFromStartOf(alg, cube);
+const resolvePieces = (sel: Parameters<typeof resolvePiecesOf>[0]) => resolvePiecesOf(sel, cube);
+
+test("structure: the agreed layers and steps, unique ids", () => {
+  expect(lesson.layers.map((l) => l.id)).toEqual(Object.keys(EXPECTED_STEPS[cube]));
   for (const layer of lesson.layers) {
-    expect(layer.steps.map((s) => s.id)).toEqual(EXPECTED_STEPS[layer.id]);
+    expect(layer.steps.map((s) => s.id)).toEqual(EXPECTED_STEPS[cube][layer.id]);
     layer.steps.forEach((s, i) => expect(s.order).toBe(i + 1));
     for (const s of layer.steps) {
       expect(s.cases.length).toBeGreaterThan(0);
       expect(new Set(s.cases.map((c) => c.id)).size).toBe(s.cases.length);
-      expect(s.sideColors).toBe(SIDE_COLOR_STEPS.includes(s.id));
+      expect(s.sideColors).toBe(SIDE_COLOR_STEPS[cube].includes(s.id));
     }
   }
 });
@@ -88,6 +103,8 @@ describe.each(allCases)("%s", (_key, step, c) => {
   });
 });
 
+});
+
 describe("Tầng 3 bước 4 (lật góc vàng)", () => {
   const twist = lesson.layers[2].steps.find((s) => s.id === "yellow-corners-twist")!;
 
@@ -109,8 +126,10 @@ test("adjacent yellow edges: hold text says to turn the whole cube", () => {
   expect(c.hold).toMatch(/cả khối/);
 });
 
-describe("goal pictures", () => {
-  const steps = lesson.layers.flatMap((l) => l.steps);
+describe.each([["3x3"], ["2x2"]] as [CubeKind][])("goal pictures %s", (cube) => {
+  const steps = getLesson(cube).layers.flatMap((l) => l.steps);
+  const applyFromStart = (alg: string) => applyFromStartOf(alg, cube);
+  const resolvePieces = (sel: Parameters<typeof resolvePiecesOf>[0]) => resolvePiecesOf(sel, cube);
   const shownOf = (s: Step) => resolvePieces([...s.goalShow.focus.regular, ...(s.goalShow.focus.topOnly ?? [])]);
   test.each(steps.map((s) => [s.id, s] as const))("%s: picture meets the step goal", async (_id, s) => {
     expect(await meets(await applyFromStart(s.goalShow.setup ?? ""), s.goal)).toBe(true);
@@ -126,6 +145,10 @@ describe("goal pictures", () => {
       for (const p of before) expect(now).toContainEqual(p);
     }
   });
+});
+
+describe("goal pictures 3x3", () => {
+  const steps = lesson.layers.flatMap((l) => l.steps);
   test("yellow corners placed but not yet twisted", async () => {
     const s = steps.find((x) => x.id === "yellow-corners-place")!;
     const p = await applyFromStart(s.goalShow.setup ?? "");

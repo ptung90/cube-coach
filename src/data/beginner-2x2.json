@@ -1,0 +1,228 @@
+{
+  "method": "beginner-2x2",
+  "layers": [
+    {
+      "id": "layer-1",
+      "order": 1,
+      "title": "Tầng 1",
+      "subtitle": "Mặt trắng",
+      "say": "Tầng một. Mặt trắng.",
+      "steps": [
+        {
+          "id": "white-corners",
+          "order": 1,
+          "title": "Góc trắng",
+          "say": "Bước một. Đưa từng góc trắng xuống. Góc đầu tiên đặt đâu cũng được.",
+          "sideColors": true,
+          "focus": {
+            "regular": [
+              "white-corners"
+            ]
+          },
+          "keep": [],
+          "goal": {
+            "kind": "solved",
+            "pieces": [
+              "white-corners"
+            ]
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-corners"
+              ]
+            },
+            "view": "bottom"
+          },
+          "cases": [
+            {
+              "id": "right",
+              "name": "Trắng quay phải",
+              "hold": "Góc trắng ở trên, phía trước bên phải, ngay trên chỗ trống",
+              "alg": "R U R' U'",
+              "repeat": {
+                "unit": "R U R' U'",
+                "times": 1,
+                "sayName": "Điệu lắc tay"
+              }
+            },
+            {
+              "id": "front",
+              "name": "Trắng quay ra trước",
+              "hold": "Góc trắng ở trên, phía trước bên phải, ngay trên chỗ trống",
+              "alg": "R U R' U' R U R' U' R U R' U' R U R' U' R U R' U'",
+              "repeat": {
+                "unit": "R U R' U'",
+                "times": 5,
+                "sayName": "Điệu lắc tay"
+              }
+            },
+            {
+              "id": "up",
+              "name": "Trắng hướng lên",
+              "hold": "Góc trắng ở trên, phía trước bên phải, ngay trên chỗ trống",
+              "alg": "R U R' U' R U R' U' R U R' U'",
+              "repeat": {
+                "unit": "R U R' U'",
+                "times": 3,
+                "sayName": "Điệu lắc tay"
+              }
+            },
+            {
+              "id": "stuck",
+              "name": "Góc kẹt ở dưới",
+              "hold": "Góc trắng đã ở dưới nhưng sai: đặt nó ở phía trước bên phải để lấy ra",
+              "setup": "R U R' U' R U R' U'",
+              "alg": "R U R' U'",
+              "repeat": {
+                "unit": "R U R' U'",
+                "times": 1,
+                "sayName": "Điệu lắc tay"
+              },
+              "next": "up"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "layer-2",
+      "order": 2,
+      "title": "Tầng 2",
+      "subtitle": "Mặt vàng",
+      "say": "Tầng hai. Mặt vàng.",
+      "steps": [
+        {
+          "id": "yellow-corners-place",
+          "order": 1,
+          "title": "Góc vàng về chỗ",
+          "say": "Bước một. Xoay mặt trên tìm góc vàng đúng chỗ, rồi đưa các góc còn lại về chỗ.",
+          "sideColors": true,
+          "focus": {
+            "regular": [
+              "yellow-corners"
+            ],
+            "dim": [
+              "white-corners"
+            ]
+          },
+          "keep": [
+            "white-corners"
+          ],
+          "goal": {
+            "kind": "permuted",
+            "pieces": [
+              "yellow-corners"
+            ],
+            "allowAUF": true
+          },
+          "goalShow": {
+            "setup": "U D' R' D R D' R' D R D' R' D R D' R' D R U' D' R' D R D' R' D R",
+            "focus": {
+              "regular": [
+                "white-corners",
+                "yellow-corners"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "one",
+              "name": "Một góc đúng chỗ",
+              "hold": "Xoay mặt trên tới khi đúng một góc đúng chỗ. Cầm góc đó ở phía trước bên phải, giữ nguyên và làm thêm lần nữa nếu chưa xong",
+              "alg": "U R U' L' U R' U' L"
+            },
+            {
+              "id": "none",
+              "name": "Chưa góc nào đúng",
+              "hold": "Xoay mặt trên mà không thấy đúng một góc nào thì cầm cách nào cũng được, làm một lần rồi xem lại",
+              "setup": "U R U' L' U R' U' L U B U' F' U B' U' F",
+              "alg": "U R U' L' U R' U' L",
+              "next": "one"
+            }
+          ]
+        },
+        {
+          "id": "yellow-corners-twist",
+          "order": 2,
+          "title": "Lật góc vàng",
+          "say": "Bước hai. Lật từng góc cho màu vàng hướng lên.",
+          "sideColors": false,
+          "focus": {
+            "regular": [
+              "white-corners"
+            ],
+            "topOnly": [
+              "yellow-corners"
+            ]
+          },
+          "keep": [],
+          "goal": {
+            "kind": "solved",
+            "pieces": [
+              "white-corners",
+              "yellow-corners"
+            ],
+            "allowAUF": true
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-corners",
+                "yellow-corners"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "right",
+              "name": "Vàng quay phải",
+              "hold": "Góc cần lật để ở trên, phía trước bên phải",
+              "setup": "U D' R' D R D' R' D R D' R' D R D' R' D R U' D' R' D R D' R' D R",
+              "alg": "R' D' R D R' D' R D",
+              "repeat": {
+                "unit": "R' D' R D",
+                "times": 2,
+                "sayName": "Điệu xoay góc"
+              },
+              "goal": {
+                "kind": "topOriented",
+                "pieces": [
+                  "Y-G-O"
+                ]
+              },
+              "note": "Hàng dưới bị lộn xộn là bình thường, làm hết các góc sẽ tự về."
+            },
+            {
+              "id": "front",
+              "name": "Vàng quay ra trước",
+              "hold": "Góc cần lật để ở trên, phía trước bên phải",
+              "setup": "U D' R' D R D' R' D R D' R' D R D' R' D R U' D' R' D R D' R' D R U",
+              "alg": "R' D' R D R' D' R D R' D' R D R' D' R D",
+              "repeat": {
+                "unit": "R' D' R D",
+                "times": 4,
+                "sayName": "Điệu xoay góc"
+              },
+              "goal": {
+                "kind": "topOriented",
+                "pieces": [
+                  "Y-O-B"
+                ]
+              },
+              "note": "Hàng dưới bị lộn xộn là bình thường, làm hết các góc sẽ tự về."
+            },
+            {
+              "id": "demo",
+              "name": "Cả bước",
+              "hold": "Lật góc thứ nhất, xoay mặt trên đưa góc tiếp theo tới, rồi lật tiếp. Không xoay cả khối",
+              "setup": "U D' R' D R D' R' D R D' R' D R D' R' D R U' D' R' D R D' R' D R",
+              "alg": "R' D' R D R' D' R D U R' D' R D R' D' R D R' D' R D R' D' R D U'",
+              "note": "Hàng dưới bị lộn xộn là bình thường, làm hết các góc sẽ tự về."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
