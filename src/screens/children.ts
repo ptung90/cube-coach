@@ -1,4 +1,5 @@
 import { el, header, rightSide, type Deps } from "../ui";
+import { cubeField } from "../router";
 import { pronoun } from "../address";
 import { AVATARS, openEditPerson } from "./edit-person";
 
@@ -21,7 +22,7 @@ export function renderChildren(root: HTMLElement, deps: Deps) {
         { class: "kid-wrap" },
         el(
           "button",
-          { class: "kid", onclick: () => deps.navigate({ name: "layers", childId: k.id }) },
+          { class: "kid", onclick: () => deps.navigate({ name: "layers", childId: k.id, ...cubeField(deps.store.lastCube(k.id)) }) },
           el("span", { class: "kid-avatar" }, k.avatar),
           el("span", { class: "kid-name" }, k.name),
           el("span", { class: "kid-year" }, k.birthYear ? `${k.birthYear} · gọi là “${pronoun(k)}”` : "gọi là “con”"),

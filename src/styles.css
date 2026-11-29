@@ -47,6 +47,14 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 
 /* cards (layers, steps) */
 .cards { display: grid; gap: 16px; }
+
+/* 3×3 | 2×2 switch on the layers screen */
+.cube-switch {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 auto 16px; max-width: 420px;
+  padding: 4px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow);
+}
+.cube-switch button { min-height: 52px; border-radius: 999px; font-size: 24px; font-weight: 800; color: var(--muted); }
+.cube-switch button.on { background: var(--accent); color: var(--accent-ink); }
 .card {
   display: grid; grid-template-columns: 72px auto 1fr auto; align-items: center; gap: 16px;
   min-height: 110px; padding: 12px 20px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow);

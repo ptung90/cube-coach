@@ -1,9 +1,11 @@
 import { el, header, rightSide, findChild, type Cleanup, type Deps } from "../ui";
+import { cubeField } from "../router";
+import type { CubeKind } from "../cube/kind";
 import { youSay } from "../address";
 import { findStep, findCase, caseSetup, caseKey } from "../data/lesson";
 import { mountCasePlayer } from "../cube/player";
 import { moveArrow, moveLabelVi, type Move } from "../cube/moves";
-import { SIDE_COLORS_NOTE, PRAISE, caseHold, caseIntro, moveSay, repeatIntro } from "../voice/phrases";
+import { sideColorsNote, PRAISE, caseHold, caseIntro, moveSay, repeatIntro } from "../voice/phrases";
 
 export function renderCase(
   root: HTMLElement,
@@ -12,10 +14,12 @@ export function renderCase(
   layerId: string,
   stepId: string,
   caseId: string,
+  cube: CubeKind = "3x3",
 ): Cleanup {
-  const step = findStep(layerId, stepId)!;
-  const c = findCase(layerId, stepId, caseId)!;
-  const key = caseKey(layerId, stepId, caseId);
+  const on = cubeField(cube);
+  const step = findStep(layerId, stepId, cube)!;
+  const c = findCase(layerId, stepId, caseId, cube)!;
+  const key = caseKey(layerId, stepId, caseId, cube);
   const say = (t: string) => deps.speech.speak(t);
   const child = findChild(deps, childId);
   const you = (t: string) => youSay(t, child);
@@ -49,14 +53,14 @@ export function renderCase(
   };
   paintStar();
 
-  const nextCase = c.next ? findCase(layerId, stepId, c.next) : undefined;
+  const nextCase = c.next ? findCase(layerId, stepId, c.next, cube) : undefined;
   const nextCaseBtn = nextCase
     ? el(
         "button",
         {
           class: "pill next-case",
           hidden: true,
-          onclick: () => deps.navigate({ name: "case", childId, layerId, stepId, caseId: nextCase.id }),
+          onclick: () => deps.navigate({ name: "case", childId, layerId, stepId, caseId: nextCase.id, ...on }),
         },
         `Tiếp: ${nextCase.name} ›`,
       )
@@ -70,7 +74,7 @@ export function renderCase(
   );
 
   root.replaceChildren(
-    header(c.name, () => deps.navigate({ name: "cases", childId, layerId, stepId }), rightSide(deps, childId)),
+    header(c.name, () => deps.navigate({ name: "cases", childId, layerId, stepId, ...on }), rightSide(deps, childId)),
     el(
       "main",
       { class: "page case-page" },
@@ -79,7 +83,7 @@ export function renderCase(
         "div",
         { class: "case-side" },
         holdLine,
-        step.sideColors ? el("p", { class: "hint side-colors" }, you(SIDE_COLORS_NOTE)) : null,
+        step.sideColors ? el("p", { class: "hint side-colors" }, you(sideColorsNote(cube))) : null,
         c.note ? el("p", { class: "hint note" }, c.note) : null,
         now,
         strip,
@@ -90,7 +94,7 @@ export function renderCase(
     ),
   );
 
-  const player = mountCasePlayer(cubeBox, { setup: caseSetup(c), alg: c.alg, focus: step.focus, mirror: deps.store.mirrorOn() });
+  const player = mountCasePlayer(cubeBox, { setup: caseSetup(c), alg: c.alg, focus: step.focus, mirror: deps.store.mirrorOn(), cube });
   const mirrorBtn = el("button", { class: "pill mirror-toggle" });
   const paintMirror = () => {
     const on = deps.store.mirrorOn();
