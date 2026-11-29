@@ -130,13 +130,21 @@
             {
               "id": "one",
               "name": "Một góc đúng chỗ",
-              "hold": "Xoay mặt trên tới khi đúng một góc đúng chỗ. Cầm góc đó ở phía trước bên phải, giữ nguyên và làm thêm lần nữa nếu chưa xong",
+              "hold": "Xoay mặt trên tới khi chỉ có một góc đúng chỗ, hai góc đúng thì chưa được. Cầm góc đó ở phía trước bên phải, giữ nguyên và làm thêm lần nữa nếu chưa xong",
               "alg": "U R U' L' U R' U' L"
+            },
+            {
+              "id": "two",
+              "name": "Hai góc đúng",
+              "hold": "Thấy hai góc đúng là mặt trên còn lệch: xoay mặt trên một nấc cho chỉ còn một góc đúng",
+              "setup": "L' U R U' L U R' U' U'",
+              "alg": "U",
+              "next": "one"
             },
             {
               "id": "none",
               "name": "Chưa góc nào đúng",
-              "hold": "Xoay mặt trên mà không thấy đúng một góc nào thì cầm cách nào cũng được, làm một lần rồi xem lại",
+              "hold": "Xoay hết một vòng mà không lần nào chỉ có một góc đúng thì cầm cách nào cũng được, làm một lần rồi xem lại",
               "setup": "F R U' R' U' R U R' F' R U R' U' R' F R F'",
               "alg": "U R U' L' U R' U' L",
               "next": "one"

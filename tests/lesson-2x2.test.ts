@@ -111,3 +111,41 @@ test("on the yellow-corner place step the side note points at the row below, not
   const white = lesson.layers[0].steps[0];
   expect(stepSideNote(white, "2x2")).toMatch(/góc bên cạnh/);
 });
+
+describe("two corners right (the top is one turn off)", () => {
+  const ALG = "U R U' L' U R' U' L";
+  const place = () => lesson.layers[1].steps.find((s) => s.id === "yellow-corners-place")!;
+  const right = async (alg: string) => {
+    const kp = await cube2x2x2.kpuzzle();
+    const solved = kp.defaultPattern().applyAlg(ORIENT);
+    const p = solved.applyAlg(alg);
+    return [0, 1, 2, 3].filter((i) => p.patternData.CORNERS.pieces[i] === solved.patternData.CORNERS.pieces[i]);
+  };
+
+  test("holding one of two right corners and repeating the formula never finishes", async () => {
+    let alg = "L' U R U' L U R' U' U'"; // two right (back-left, front-left), top one turn off
+    expect(await right(alg)).toEqual([2, 3]);
+    // The whole-cube turn of the formula that keeps back-left in place (the child holds it front-right).
+    const held = [0, 1, 2, 3].map((k) => relabelY(ALG, k));
+    const kept = await Promise.all(held.map((a) => right(a)));
+    const hold = held[kept.findIndex((k) => k.length === 1 && k[0] === 2)];
+    for (let i = 0; i < 6; i++) {
+      alg += ` ${hold}`;
+      expect(await right(alg)).toHaveLength(2); // stuck: always two wrong
+    }
+  });
+
+  test("the place step has a 'two' case: one top turn, then exactly one right corner at front-right", async () => {
+    const two = place().cases.find((c) => c.id === "two")!;
+    expect(two).toBeDefined();
+    expect(await right(two.setup!)).toHaveLength(2);
+    expect(two.alg).toBe("U");
+    expect(await right(`${two.setup} ${two.alg}`)).toEqual([0]);
+    expect(two.next).toBe("one");
+    expect(two.hold).toMatch(/hai góc/i);
+  });
+
+  test("the 'one' hold warns that two right corners do not count", () => {
+    expect(place().cases.find((c) => c.id === "one")!.hold).toMatch(/hai góc/i);
+  });
+});
