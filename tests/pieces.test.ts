@@ -30,3 +30,9 @@ test("impossible piece throws", () => {
 test("duplicates are removed", () => {
   expect(resolvePieces(["white-edges", "W-G"])).toHaveLength(4);
 });
+
+test("2x2 accepts corner selectors and rejects edges/centres", () => {
+  expect(resolvePieces(["white-corners"], "2x2")).toHaveLength(4);
+  expect(resolvePieces(["W-G-R"], "2x2")).toEqual([{ orbit: "CORNERS", index: 0 }]);
+  for (const s of ["white-edges", "centers", "W-G"]) expect(() => resolvePieces([s], "2x2")).toThrow();
+});

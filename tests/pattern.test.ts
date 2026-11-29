@@ -1,4 +1,4 @@
-import { applyFromStart, meets } from "../src/cube/pattern";
+import { applyFromStart, meets, type Goal } from "../src/cube/pattern";
 import { invertAlg, expandRepeat } from "../src/cube/moves";
 
 const ALL = ["white-edges", "white-corners", "middle-edges", "yellow-edges", "yellow-corners"];
@@ -40,4 +40,13 @@ test("topOriented detects the daisy", async () => {
 
 test("six sexy moves return to solved", async () => {
   expect(await meets(await applyFromStart(expandRepeat("R U R' U'", 6)), { kind: "solved", pieces: ALL })).toBe(true);
+});
+
+test("2x2: solved meets, R does not, white-corners kept by U", async () => {
+  expect(Object.keys((await applyFromStart("", "2x2")).patternData)).toEqual(["CORNERS"]);
+  const all: Goal = { kind: "solved", pieces: ["white-corners", "yellow-corners"] };
+  expect(await meets(await applyFromStart("", "2x2"), all)).toBe(true);
+  expect(await meets(await applyFromStart("R", "2x2"), all)).toBe(false);
+  expect(await meets(await applyFromStart("U", "2x2"), { kind: "solved", pieces: ["white-corners"] })).toBe(true);
+  expect(await meets(await applyFromStart("U", "2x2"), { kind: "solved", pieces: ["yellow-corners"], allowAUF: true })).toBe(true);
 });

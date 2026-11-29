@@ -1,3 +1,5 @@
+import type { CubeKind } from "./kind";
+
 export type Orbit = "EDGES" | "CORNERS" | "CENTERS";
 export type PieceRef = { orbit: Orbit; index: number };
 export type PieceSelector =
@@ -43,11 +45,13 @@ function resolveOne(sel: string): PieceRef[] {
   throw new Error(`No such piece: ${sel}`);
 }
 
-export function resolvePieces(sel: PieceSelector[]): PieceRef[] {
+/** The 2×2 has only corners: selecting an edge or centre there is a mistake in the data. */
+export function resolvePieces(sel: PieceSelector[], cube: CubeKind = "3x3"): PieceRef[] {
   const seen = new Set<string>();
   const out: PieceRef[] = [];
   for (const s of sel) {
     for (const r of resolveOne(s)) {
+      if (cube === "2x2" && r.orbit !== "CORNERS") throw new Error(`No such piece on a 2x2: ${s}`);
       const k = `${r.orbit}:${r.index}`;
       if (!seen.has(k)) {
         seen.add(k);
