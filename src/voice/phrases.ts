@@ -2,6 +2,7 @@ import type { Child } from "../store";
 import type { Case, Layer, Step } from "../data/types";
 import { youSay } from "../address";
 import { getLesson } from "../data/lesson";
+import type { CubeKind } from "../cube/kind";
 import { moveLabelVi, parseAlg, type Move } from "../cube/moves";
 
 /**
@@ -12,6 +13,9 @@ import { moveLabelVi, parseAlg, type Move } from "../cube/moves";
 
 /** {you} is filled with "con" or "bạn" depending on who is learning. */
 export const SIDE_COLORS_NOTE = "Màu có thể khác — {you} xem mảnh này trùng màu tâm nào.";
+/** The 2×2 has no centres: side colours are matched against the neighbouring corner. */
+const SIDE_COLORS_NOTE_2X2 = "Màu có thể khác — {you} xem góc này trùng màu với góc bên cạnh.";
+export const sideColorsNote = (cube: CubeKind): string => (cube === "2x2" ? SIDE_COLORS_NOTE_2X2 : SIDE_COLORS_NOTE);
 export const PRAISE = "Giỏi quá!";
 export const SOUND_ON = "Đã bật âm thanh";
 
@@ -23,7 +27,16 @@ const INTRO_SAY = [
   "{You} chạm vào nút để thử xoay từng mặt.",
   "Mình giải từng tầng, từ dưới lên. Bắt đầu với tầng một nhé.",
 ];
-export const introSay = (card: number, child: Child | undefined) => youSay(INTRO_SAY[card - 1], child);
+/** What each 2×2 "Làm quen" card says (cards 1..4). */
+const INTRO_SAY_2X2 = [
+  "Khối hai tầng chỉ có tám góc. Mỗi góc có ba màu.",
+  "Mình làm mặt trắng ở dưới trước, rồi tới mặt vàng ở trên. Mặt nhìn vào {you} là mặt trước.",
+  "{You} chạm vào nút để thử xoay từng mặt.",
+  "Mình giải hai tầng, từ dưới lên. Bắt đầu với tầng một nhé.",
+];
+const INTRO_SAYS: Record<CubeKind, string[]> = { "3x3": INTRO_SAY, "2x2": INTRO_SAY_2X2 };
+export const introSay = (card: number, child: Child | undefined, cube: CubeKind = "3x3") =>
+  youSay(INTRO_SAYS[cube][card - 1], child);
 export const PIECE_SAY = {
   center: "Tâm ở giữa mỗi mặt, chỉ có một màu.",
   edge: "Cạnh có hai màu.",
@@ -33,8 +46,8 @@ export const PIECE_SAY = {
 export const pickAvatar = (child: Child | undefined) => youSay("Chọn một hình cho {you} nhé.", child);
 export const layersHello = (child: Child | undefined) => youSay("Chào {you}. {You} học tầng nào?", child);
 export const layerIntro = (layer: Layer) => layer.say;
-export const stepIntro = (step: Step, child: Child | undefined) =>
-  step.say + (step.sideColors ? " " + youSay(SIDE_COLORS_NOTE, child) : "");
+export const stepIntro = (step: Step, child: Child | undefined, cube: CubeKind = "3x3") =>
+  step.say + (step.sideColors ? " " + youSay(sideColorsNote(cube), child) : "");
 export const caseHold = (c: Case) => c.hold;
 export const caseIntro = (c: Case) => [c.hold, c.note].filter(Boolean).join(". ");
 export const moveSay = (m: Move, last: boolean) => (last ? `${moveLabelVi(m)}. Xong rồi!` : moveLabelVi(m));
@@ -46,16 +59,18 @@ const PEOPLE: (Child | undefined)[] = [undefined, { id: "", name: "", avatar: ""
 /** Every sentence the app can speak, without duplicates. */
 export function allPhrases(): string[] {
   const out = new Set<string>([PRAISE, SOUND_ON, ...Object.values(PIECE_SAY)]);
-  for (const p of PEOPLE) INTRO_SAY.forEach((_, i) => out.add(introSay(i + 1, p)));
   for (const p of PEOPLE) out.add(layersHello(p)).add(pickAvatar(p));
-  for (const layer of getLesson().layers) {
-    out.add(layerIntro(layer));
-    for (const step of layer.steps) {
-      for (const p of PEOPLE) out.add(stepIntro(step, p));
-      for (const c of step.cases) {
-        out.add(caseHold(c));
-        out.add(caseIntro(c));
-        if (c.repeat) out.add(repeatIntro(c.repeat));
+  for (const cube of ["3x3", "2x2"] as CubeKind[]) {
+    for (const p of PEOPLE) INTRO_SAYS[cube].forEach((_, i) => out.add(introSay(i + 1, p, cube)));
+    for (const layer of getLesson(cube).layers) {
+      out.add(layerIntro(layer));
+      for (const step of layer.steps) {
+        for (const p of PEOPLE) out.add(stepIntro(step, p, cube));
+        for (const c of step.cases) {
+          out.add(caseHold(c));
+          out.add(caseIntro(c));
+          if (c.repeat) out.add(repeatIntro(c.repeat));
+        }
       }
     }
   }

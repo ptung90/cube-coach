@@ -15,7 +15,7 @@ test("no shown or spoken 2x2 text mentions tâm or cạnh", () => {
     }
   }
   expect(texts.length).toBeGreaterThan(20);
-  expect(texts.filter((t) => /tâm|cạnh/i.test(t))).toEqual([]);
+  expect(texts.filter((t) => /tâm|(?<!bên )cạnh/i.test(t))).toEqual([]);
 });
 
 test("caseKey prefixes 2x2 keys only", () => {

@@ -32,3 +32,28 @@ test("every intro sentence is recorded, for both forms of address", () => {
   }
   for (const t of Object.values(PIECE_SAY)) expect(all).toContain(t);
 });
+
+import { sideColorsNote, stepIntro } from "../src/voice/phrases";
+
+describe("2x2 sentences", () => {
+  const adult = { id: "", name: "", avatar: "", birthYear: 1900 };
+  const people = [undefined, adult];
+  const twoSay = [
+    ...[1, 2, 3, 4].flatMap((n) => people.map((p) => introSay(n, p, "2x2"))),
+    ...getLesson("2x2").layers.flatMap((l) => l.steps.flatMap((s) => people.map((p) => stepIntro(s, p, "2x2")))),
+  ];
+
+  test("card 1 of the 2x2 intro", () => {
+    expect(introSay(1, undefined, "2x2")).toBe("Khối hai tầng chỉ có tám góc. Mỗi góc có ba màu.");
+    expect(introSay(4, undefined, "2x2")).toBe("Mình giải hai tầng, từ dưới lên. Bắt đầu với tầng một nhé.");
+  });
+  test("every 2x2 sentence is recorded", () => {
+    const all = allPhrases();
+    for (const t of twoSay) expect(all).toContain(t);
+  });
+  test("no 2x2 sentence mentions tâm or cạnh", () => {
+    expect(twoSay.filter((t) => /tâm|(?<!bên )cạnh/i.test(t))).toEqual([]);
+    expect(sideColorsNote("2x2")).not.toMatch(/tâm|(?<!bên )cạnh/);
+    expect(sideColorsNote("3x3")).toBe("Màu có thể khác — {you} xem mảnh này trùng màu tâm nào.");
+  });
+});
