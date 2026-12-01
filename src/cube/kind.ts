@@ -10,3 +10,6 @@ export const cubeScale = (cube: CubeKind): number => (cube === "2x2" ? 0.555 / 0
 
 /** The cubing.js puzzle id of each cube. */
 export const puzzleId = (cube: CubeKind): "3x3x3" | "2x2x2" => (cube === "2x2" ? "2x2x2" : "3x3x3");
+
+/** How the 3×3 is solved: the beginner method, or CFOP with 2-look OLL/PLL. The 2×2 has only its own course. */
+export type Method = "basic" | "cfop2";

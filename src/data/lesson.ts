@@ -1,29 +1,48 @@
 import data3 from "./beginner-3x3.json";
 import data2 from "./beginner-2x2.json";
+import dataCfop2 from "./cfop2-3x3.json";
 import type { Case, Layer, Lesson, Step } from "./types";
-import type { CubeKind } from "../cube/kind";
+import type { CubeKind, Method } from "../cube/kind";
 import { invertAlg, parseAlg, type Face } from "../cube/moves";
 
-const LESSONS: Record<CubeKind, Lesson> = {
-  "3x3": data3 as unknown as Lesson,
-  "2x2": data2 as unknown as Lesson,
+/** One course the app teaches: a cube and, for the 3×3, a method. */
+export type Course = { cube: CubeKind; method: Method };
+export const COURSES: readonly Course[] = [
+  { cube: "3x3", method: "basic" },
+  { cube: "3x3", method: "cfop2" },
+  { cube: "2x2", method: "basic" },
+];
+
+const BASIC_3X3 = data3 as unknown as Lesson;
+const LESSON_2X2 = data2 as unknown as Lesson;
+/** CFOP dễ reuses the beginner layers 1–2 (the same objects, so the same ⭐ keys), then 2-look OLL and PLL. */
+const CFOP2_3X3: Lesson = {
+  method: "cfop2-3x3",
+  layers: [BASIC_3X3.layers[0], BASIC_3X3.layers[1], ...(dataCfop2 as unknown as Pick<Lesson, "layers">).layers],
 };
 
-export const getLesson = (cube: CubeKind = "3x3"): Lesson => LESSONS[cube];
+/** The lesson of a course; the 2×2 ignores the method. */
+export const getLesson = (cube: CubeKind = "3x3", method: Method = "basic"): Lesson =>
+  cube === "2x2" ? LESSON_2X2 : method === "cfop2" ? CFOP2_3X3 : BASIC_3X3;
 
 /** Faces turned by any case formula, in the order R L U D F B. */
-export function facesInLesson(cube: CubeKind = "3x3"): Face[] {
+export function facesInLesson(cube: CubeKind = "3x3", method: Method = "basic"): Face[] {
   const used = new Set(
-    getLesson(cube).layers.flatMap((l) => l.steps.flatMap((s) => s.cases.flatMap((c) => parseAlg(c.alg).map((m) => m.face)))),
+    getLesson(cube, method).layers.flatMap((l) => l.steps.flatMap((s) => s.cases.flatMap((c) => parseAlg(c.alg).map((m) => m.face)))),
   );
   return (["R", "L", "U", "D", "F", "B"] as Face[]).filter((f) => used.has(f));
 }
-export const findLayer = (layerId: string, cube: CubeKind = "3x3"): Layer | undefined =>
-  getLesson(cube).layers.find((l) => l.id === layerId);
-export const findStep = (layerId: string, stepId: string, cube: CubeKind = "3x3"): Step | undefined =>
-  findLayer(layerId, cube)?.steps.find((s) => s.id === stepId);
-export const findCase = (layerId: string, stepId: string, caseId: string, cube: CubeKind = "3x3"): Case | undefined =>
-  findStep(layerId, stepId, cube)?.cases.find((c) => c.id === caseId);
+export const findLayer = (layerId: string, cube: CubeKind = "3x3", method: Method = "basic"): Layer | undefined =>
+  getLesson(cube, method).layers.find((l) => l.id === layerId);
+export const findStep = (layerId: string, stepId: string, cube: CubeKind = "3x3", method: Method = "basic"): Step | undefined =>
+  findLayer(layerId, cube, method)?.steps.find((s) => s.id === stepId);
+export const findCase = (
+  layerId: string,
+  stepId: string,
+  caseId: string,
+  cube: CubeKind = "3x3",
+  method: Method = "basic",
+): Case | undefined => findStep(layerId, stepId, cube, method)?.cases.find((c) => c.id === caseId);
 
 export const caseSetup = (c: Case): string => c.setup ?? invertAlg(c.alg);
 /** ⭐ key; 3×3 keys keep their original form, 2×2 keys are prefixed so the two never mix. */

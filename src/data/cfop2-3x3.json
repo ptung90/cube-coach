@@ -1,0 +1,108 @@
+{
+  "layers": [
+    {
+      "id": "oll2",
+      "order": 3,
+      "title": "Mặt vàng",
+      "subtitle": "OLL · 2 bước",
+      "say": "Mặt vàng. Hai bước để cả mặt trên màu vàng.",
+      "steps": [
+        {
+          "id": "oll-cross",
+          "order": 1,
+          "title": "Dấu cộng vàng",
+          "say": "Bước một. Làm dấu cộng vàng ở mặt trên.",
+          "sideColors": false,
+          "thumb": "2d-ll",
+          "focus": { "regular": [], "topOnly": ["yellow-edges"] },
+          "keep": ["white-edges", "white-corners", "middle-edges"],
+          "goal": { "kind": "topOriented", "pieces": ["yellow-edges"] },
+          "goalShow": {
+            "focus": { "regular": ["white-edges", "white-corners", "middle-edges"], "topOnly": ["yellow-edges"] }
+          },
+          "cases": [
+            {
+              "id": "dot",
+              "name": "Chấm",
+              "hold": "Chỉ có chấm vàng ở giữa: cầm cách nào cũng được",
+              "alg": "F R U R' U' F' U2 F U R U' R' F'"
+            },
+            {
+              "id": "L",
+              "name": "Chữ L",
+              "hold": "Cầm cho chữ L vàng nằm phía sau và bên trái",
+              "alg": "F U R U' R' F'"
+            },
+            {
+              "id": "line",
+              "name": "Đường thẳng",
+              "hold": "Cầm cho đường vàng nằm ngang, từ trái sang phải",
+              "alg": "F R U R' U' F'"
+            }
+          ]
+        },
+        {
+          "id": "oll-corners",
+          "order": 2,
+          "title": "Mặt vàng",
+          "say": "Bước hai. Làm cả mặt trên màu vàng.",
+          "sideColors": false,
+          "thumb": "2d-ll",
+          "focus": { "regular": [], "topOnly": ["yellow-edges", "yellow-corners"] },
+          "keep": ["white-edges", "white-corners", "middle-edges"],
+          "goal": { "kind": "topOriented", "pieces": ["yellow-edges", "yellow-corners"] },
+          "goalShow": {
+            "focus": {
+              "regular": ["white-edges", "white-corners", "middle-edges"],
+              "topOnly": ["yellow-edges", "yellow-corners"]
+            }
+          },
+          "cases": [
+            {
+              "id": "sune",
+              "name": "Con cá",
+              "hold": "Một góc vàng ở trên: cầm góc đó ở phía trước bên trái",
+              "alg": "R U R' U R U2 R'"
+            },
+            {
+              "id": "antisune",
+              "name": "Con cá ngược",
+              "hold": "Một góc vàng ở trên: cầm góc đó ở phía sau bên phải",
+              "alg": "R U2 R' U' R U' R'"
+            },
+            {
+              "id": "h",
+              "name": "Hai cặp mắt",
+              "hold": "Không góc nào vàng ở trên: xoay mặt trên cho giống hệt hình",
+              "alg": "R U R' U R U' R' U R U2 R'"
+            },
+            {
+              "id": "pi",
+              "name": "Cái bàn",
+              "hold": "Không góc nào vàng ở trên: xoay mặt trên cho giống hệt hình",
+              "alg": "R U2 R2 U' R2 U' R2 U2 R"
+            },
+            {
+              "id": "headlights",
+              "name": "Đèn pha",
+              "hold": "Hai góc vàng ở trên nằm cạnh nhau: xoay mặt trên cho giống hệt hình",
+              "alg": "R2 D R' U2 R D' R' U2 R'"
+            },
+            {
+              "id": "t",
+              "name": "Chữ T",
+              "hold": "Hai góc vàng ở trên nằm cạnh nhau: xoay mặt trên cho giống hệt hình",
+              "alg": "L F R' F' L' F R F'"
+            },
+            {
+              "id": "bowtie",
+              "name": "Cái nơ",
+              "hold": "Hai góc vàng ở trên nằm chéo nhau: xoay mặt trên cho giống hệt hình",
+              "alg": "R' F R B' R' F' R B"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -18,6 +18,8 @@ export type Step = {
   /** The "🎯 Xong bước này" picture: what the cube looks like once the step is done. */
   goalShow: { setup?: string; focus: Focus; view?: "top" | "bottom" };
   cases: Case[];
+  /** Case pictures: a 3D cube (default) or a flat top-down last-layer diagram. */
+  thumb?: "3d" | "2d-ll";
 };
 export type Case = {
   id: string;

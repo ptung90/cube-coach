@@ -1,56 +1,61 @@
-import { getLesson, caseSetup } from "../src/data/lesson";
+import { getLesson, caseSetup, COURSES } from "../src/data/lesson";
+import { relabelY } from "./helpers";
 import { applyFromStart, applyFromStart as applyFromStartOf, meets, type Goal } from "../src/cube/pattern";
 import { parseAlg, expandRepeat } from "../src/cube/moves";
 import { resolvePieces, resolvePieces as resolvePiecesOf } from "../src/cube/pieces";
 import type { Case, Step } from "../src/data/types";
-import type { CubeKind } from "../src/cube/kind";
 
 const lesson = getLesson();
 const AUFS = ["", "U", "U2", "U'"];
 
-/** The same alg performed after turning the whole cube k times like U (front goes left). */
-const Y_MAP: Record<string, string> = { F: "R", R: "B", B: "L", L: "F", U: "U", D: "D" };
-function relabelY(alg: string, k: number): string {
-  let out = alg;
-  for (let i = 0; i < k; i++) out = out.replace(/[FRBLUD]/g, (f) => Y_MAP[f]);
-  return out;
-}
 /** Ways a child continues with the next case: turn the top (AUF) or turn the whole cube. */
 const continuations = (alg: string) => [
   ...AUFS.map((auf) => `${auf} ${alg}`),
   ...[1, 2, 3].map((k) => relabelY(alg, k)),
 ];
 
-const EXPECTED_STEPS: Record<CubeKind, Record<string, string[]>> = {
-  "3x3": {
+const BASIC_3X3_L12 = {
+  "layer-1": ["daisy", "white-cross", "white-corners"],
+  "layer-2": ["middle-edges"],
+};
+/** Keyed by course label `${cube}/${method}`. */
+const EXPECTED_STEPS: Record<string, Record<string, string[]>> = {
+  "3x3/basic": {
     "layer-1": ["daisy", "white-cross", "white-corners"],
     "layer-2": ["middle-edges"],
     "layer-3": ["yellow-cross", "yellow-edges", "yellow-corners-place", "yellow-corners-twist"],
   },
-  "2x2": {
+  "3x3/cfop2": {
+    ...BASIC_3X3_L12,
+    oll2: ["oll-cross", "oll-corners"],
+  },
+  "2x2/basic": {
     "layer-1": ["white-corners"],
     "layer-2": ["yellow-corners-place", "yellow-corners-twist"],
   },
 };
-const SIDE_COLOR_STEPS: Record<CubeKind, string[]> = {
-  "3x3": ["white-cross", "white-corners", "middle-edges", "yellow-edges", "yellow-corners-place"],
-  "2x2": ["white-corners", "yellow-corners-place"],
+const SIDE_COLOR_STEPS: Record<string, string[]> = {
+  "3x3/basic": ["white-cross", "white-corners", "middle-edges", "yellow-edges", "yellow-corners-place"],
+  "3x3/cfop2": ["white-cross", "white-corners", "middle-edges"],
+  "2x2/basic": ["white-corners", "yellow-corners-place"],
 };
+const COURSE_ROWS = COURSES.map((c) => [`${c.cube}/${c.method}`, c.cube, c.method] as const);
 
-describe.each([["3x3"], ["2x2"]] as [CubeKind][])("lesson %s", (cube) => {
-const lesson = getLesson(cube);
+describe.each(COURSE_ROWS)("lesson %s", (label, cube, method) => {
+const lesson = getLesson(cube, method);
 const applyFromStart = (alg: string) => applyFromStartOf(alg, cube);
 const resolvePieces = (sel: Parameters<typeof resolvePiecesOf>[0]) => resolvePiecesOf(sel, cube);
 
 test("structure: the agreed layers and steps, unique ids", () => {
-  expect(lesson.layers.map((l) => l.id)).toEqual(Object.keys(EXPECTED_STEPS[cube]));
+  expect(lesson.layers.map((l) => l.id)).toEqual(Object.keys(EXPECTED_STEPS[label]));
+  expect(lesson.layers.map((l) => l.order)).toEqual(lesson.layers.map((_, i) => i + 1));
   for (const layer of lesson.layers) {
-    expect(layer.steps.map((s) => s.id)).toEqual(EXPECTED_STEPS[cube][layer.id]);
+    expect(layer.steps.map((s) => s.id)).toEqual(EXPECTED_STEPS[label][layer.id]);
     layer.steps.forEach((s, i) => expect(s.order).toBe(i + 1));
     for (const s of layer.steps) {
       expect(s.cases.length).toBeGreaterThan(0);
       expect(new Set(s.cases.map((c) => c.id)).size).toBe(s.cases.length);
-      expect(s.sideColors).toBe(SIDE_COLOR_STEPS[cube].includes(s.id));
+      expect(s.sideColors).toBe(SIDE_COLOR_STEPS[label].includes(s.id));
     }
   }
 });
@@ -126,8 +131,8 @@ test("adjacent yellow edges: hold text says to turn the whole cube", () => {
   expect(c.hold).toMatch(/cả khối/);
 });
 
-describe.each([["3x3"], ["2x2"]] as [CubeKind][])("goal pictures %s", (cube) => {
-  const steps = getLesson(cube).layers.flatMap((l) => l.steps);
+describe.each(COURSE_ROWS)("goal pictures %s", (_label, cube, method) => {
+  const steps = getLesson(cube, method).layers.flatMap((l) => l.steps);
   const applyFromStart = (alg: string) => applyFromStartOf(alg, cube);
   const resolvePieces = (sel: Parameters<typeof resolvePiecesOf>[0]) => resolvePiecesOf(sel, cube);
   const shownOf = (s: Step) => resolvePieces([...s.goalShow.focus.regular, ...(s.goalShow.focus.topOnly ?? [])]);
@@ -163,8 +168,8 @@ describe("goal pictures 3x3", () => {
   });
 });
 
-describe.each([["3x3"], ["2x2"]] as [CubeKind][])("case setups are not already finished (%s)", (cube) => {
-  const cases = getLesson(cube).layers.flatMap((l) => l.steps.flatMap((s) => s.cases.map((c) => [`${l.id}/${s.id}/${c.id}`, s, c] as const)));
+describe.each(COURSE_ROWS)("case setups are not already finished (%s)", (_label, cube, method) => {
+  const cases = getLesson(cube, method).layers.flatMap((l) => l.steps.flatMap((s) => s.cases.map((c) => [`${l.id}/${s.id}/${c.id}`, s, c] as const)));
   test.each(cases)("%s", async (_k, step, c) => {
     expect(await meets(await applyFromStartOf(caseSetup(c), cube), c.goal ?? step.goal)).toBe(false);
   });
