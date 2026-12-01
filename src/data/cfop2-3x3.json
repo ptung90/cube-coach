@@ -14,11 +14,34 @@
           "say": "Bước một. Làm dấu cộng vàng ở mặt trên.",
           "sideColors": false,
           "thumb": "2d-ll",
-          "focus": { "regular": [], "topOnly": ["yellow-edges"] },
-          "keep": ["white-edges", "white-corners", "middle-edges"],
-          "goal": { "kind": "topOriented", "pieces": ["yellow-edges"] },
+          "focus": {
+            "regular": [],
+            "topOnly": [
+              "yellow-edges"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "white-corners",
+            "middle-edges"
+          ],
+          "goal": {
+            "kind": "topOriented",
+            "pieces": [
+              "yellow-edges"
+            ]
+          },
           "goalShow": {
-            "focus": { "regular": ["white-edges", "white-corners", "middle-edges"], "topOnly": ["yellow-edges"] }
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges"
+              ],
+              "topOnly": [
+                "yellow-edges"
+              ]
+            }
           },
           "cases": [
             {
@@ -48,13 +71,36 @@
           "say": "Bước hai. Làm cả mặt trên màu vàng.",
           "sideColors": false,
           "thumb": "2d-ll",
-          "focus": { "regular": [], "topOnly": ["yellow-edges", "yellow-corners"] },
-          "keep": ["white-edges", "white-corners", "middle-edges"],
-          "goal": { "kind": "topOriented", "pieces": ["yellow-edges", "yellow-corners"] },
+          "focus": {
+            "regular": [],
+            "topOnly": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "white-corners",
+            "middle-edges"
+          ],
+          "goal": {
+            "kind": "topOriented",
+            "pieces": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
           "goalShow": {
             "focus": {
-              "regular": ["white-edges", "white-corners", "middle-edges"],
-              "topOnly": ["yellow-edges", "yellow-corners"]
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges"
+              ],
+              "topOnly": [
+                "yellow-edges",
+                "yellow-corners"
+              ]
             }
           },
           "cases": [
@@ -99,6 +145,135 @@
               "name": "Cái nơ",
               "hold": "Hai góc vàng ở trên nằm chéo nhau: xoay mặt trên cho giống hệt hình",
               "alg": "R' F R B' R' F' R B"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pll2",
+      "order": 4,
+      "title": "Hàng 3",
+      "subtitle": "PLL · 2 bước",
+      "say": "Hàng ba. Hai bước để xếp xong hàng ba.",
+      "steps": [
+        {
+          "id": "pll-corners",
+          "order": 1,
+          "title": "Góc về chỗ",
+          "say": "Bước một. Đưa bốn góc vàng về đúng chỗ. Nếu bên nào cũng có hai góc giống màu thì bỏ qua bước này.",
+          "sideColors": true,
+          "sideNote": "Màu ở hình có thể khác khối của {you}: chỉ cần xem hai góc nào giống màu nhau.",
+          "thumb": "2d-ll",
+          "focus": {
+            "regular": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "white-corners",
+            "middle-edges"
+          ],
+          "goal": {
+            "kind": "solved",
+            "pieces": [
+              "yellow-corners"
+            ],
+            "allowAUF": true
+          },
+          "goalShow": {
+            "setup": "R2 U R U R' U' R' U' R' U R'",
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges",
+                "yellow-corners"
+              ],
+              "topOnly": [
+                "yellow-edges"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "adjacent",
+              "name": "Hai góc kề",
+              "hold": "Một bên có hai góc giống màu: cầm bên đó ở bên trái",
+              "alg": "R U R' U' R' F R2 U' R' U' R U R' F'"
+            },
+            {
+              "id": "diagonal",
+              "name": "Hai góc chéo",
+              "hold": "Không bên nào có hai góc giống màu: cầm cách nào cũng được",
+              "alg": "F R U' R' U' R U R' F' R U R' U' R' F R F'"
+            }
+          ]
+        },
+        {
+          "id": "pll-edges",
+          "order": 2,
+          "title": "Cạnh về chỗ",
+          "say": "Bước hai. Đưa bốn cạnh vàng về đúng chỗ là xong khối.",
+          "sideColors": true,
+          "sideNote": "Màu ở hình có thể khác khối của {you}: xem cạnh có giống màu hai góc hai bên không.",
+          "thumb": "2d-ll",
+          "focus": {
+            "regular": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "white-corners",
+            "middle-edges"
+          ],
+          "goal": {
+            "kind": "solved",
+            "pieces": [
+              "yellow-edges",
+              "yellow-corners"
+            ],
+            "allowAUF": true
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges",
+                "yellow-edges",
+                "yellow-corners"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "ua",
+              "name": "Ba cạnh xoay phải",
+              "hold": "Một bên đã xong cả hàng: cầm bên đó ở phía sau. Cạnh phía trước cần sang bên phải",
+              "alg": "R U' R U R U R U' R' U' R2"
+            },
+            {
+              "id": "ub",
+              "name": "Ba cạnh xoay trái",
+              "hold": "Một bên đã xong cả hàng: cầm bên đó ở phía sau. Cạnh phía trước cần sang bên trái",
+              "alg": "R2 U R U R' U' R' U' R' U R'"
+            },
+            {
+              "id": "h",
+              "name": "Đổi chéo",
+              "hold": "Cạnh đối diện đổi chỗ cho nhau: cầm cách nào cũng được",
+              "alg": "R2 U2 R U2 R2 U2 R2 U2 R U2 R2"
+            },
+            {
+              "id": "z",
+              "name": "Đổi kề",
+              "hold": "Hai cặp cạnh kề đổi chỗ: cầm cho một cặp ở phía trước và bên trái",
+              "alg": "R' U' R U' R U R U' R' U R U R2 U' R'"
             }
           ]
         }

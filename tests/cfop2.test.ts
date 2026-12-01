@@ -108,3 +108,58 @@ describe("a hold that says 'cách nào cũng được' works from every hold", (
     expect(await anyHold(s, c)).toBe(true);
   });
 });
+
+describe("PLL", () => {
+  const TOP: Goal = { kind: "topOriented", pieces: ["yellow-edges", "yellow-corners"] };
+  const pllCases = () => ["pll-corners", "pll-edges"].flatMap((id) => stepOf(id).cases.map((c) => [`${id}/${c.id}`, c] as const));
+  test("the layer exists with both steps", () => {
+    expect(cfop.layers.map((l) => l.id)).toContain("pll2");
+    expect(pllCases().length).toBe(6);
+  });
+  test("setups have a full yellow top and formulas keep it", async () => {
+    for (const [k, c] of pllCases()) {
+      expect(await meets(await applyFromStart(caseSetup(c)), TOP), k).toBe(true);
+      expect(await meets(await applyFromStart(`${caseSetup(c)} ${c.alg}`), TOP), k).toBe(true);
+    }
+  });
+  test("pll-edges setups have the corners in place", async () => {
+    for (const c of stepOf("pll-edges").cases) {
+      expect(await meets(await applyFromStart(caseSetup(c)), { kind: "solved", pieces: ["yellow-corners"], allowAUF: true }), c.id).toBe(true);
+    }
+  });
+  test("adjacent: the matching corners are on the left", async () => {
+    const p = await setupOf("pll-corners", "adjacent");
+    const pairs = [[0, 1], [1, 2], [2, 3], [3, 0]].filter(([a, b]) => shift(p, "CORNERS", a) === shift(p, "CORNERS", b));
+    expect(pairs).toEqual([[2, 3]]);
+    expect(caseOf("pll-corners", "adjacent").hold).toMatch(/bên trái/);
+  });
+  /** Which top slot the front edge belongs in, once the corners are home. */
+  const frontTarget = (p: KPattern) => (home(p, "EDGES", 0) - shift(p, "CORNERS", 0) + 4) % 4;
+  test.each([["ua", 1, /phía sau.*sang bên phải/], ["ub", 3, /phía sau.*sang bên trái/]] as const)(
+    "%s: the finished side is at the back, the front edge goes to slot %i",
+    async (id, target, hold) => {
+      const p = await setupOf("pll-edges", id);
+      expect(shift(p, "EDGES", 2)).toBe(shift(p, "CORNERS", 0));
+      expect(frontTarget(p)).toBe(target);
+      expect(caseOf("pll-edges", id).hold).toMatch(hold);
+    },
+  );
+  test("z: the hold names the side of the front pair", async () => {
+    const p = await setupOf("pll-edges", "z");
+    const t = frontTarget(p);
+    expect([1, 3]).toContain(t);
+    expect(caseOf("pll-edges", "z").hold).toMatch(t === 1 ? /phải$/ : /trái$/);
+  });
+  test("the four edge cases are distinct", async () => {
+    const cases = stepOf("pll-edges").cases;
+    expect(cases.map((c) => c.id)).toEqual(["ua", "ub", "h", "z"]);
+    const sigs = await Promise.all(
+      cases.map(async (c) => {
+        const p0 = await applyFromStart(caseSetup(c));
+        const p = AUFS.map((a) => (a ? p0.applyAlg(a) : p0)).find((q) => shift(q, "CORNERS", 0) === 0)!;
+        return [0, 1, 2, 3].map((s) => shift(p, "EDGES", s)).join("");
+      }),
+    );
+    expect(new Set(sigs).size).toBe(4);
+  });
+});

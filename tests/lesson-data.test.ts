@@ -28,6 +28,7 @@ const EXPECTED_STEPS: Record<string, Record<string, string[]>> = {
   "3x3/cfop2": {
     ...BASIC_3X3_L12,
     oll2: ["oll-cross", "oll-corners"],
+    pll2: ["pll-corners", "pll-edges"],
   },
   "2x2/basic": {
     "layer-1": ["white-corners"],
@@ -36,7 +37,7 @@ const EXPECTED_STEPS: Record<string, Record<string, string[]>> = {
 };
 const SIDE_COLOR_STEPS: Record<string, string[]> = {
   "3x3/basic": ["white-cross", "white-corners", "middle-edges", "yellow-edges", "yellow-corners-place"],
-  "3x3/cfop2": ["white-cross", "white-corners", "middle-edges"],
+  "3x3/cfop2": ["white-cross", "white-corners", "middle-edges", "pll-corners", "pll-edges"],
   "2x2/basic": ["white-corners", "yellow-corners-place"],
 };
 const COURSE_ROWS = COURSES.map((c) => [`${c.cube}/${c.method}`, c.cube, c.method] as const);
