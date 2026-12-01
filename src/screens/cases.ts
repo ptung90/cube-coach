@@ -1,6 +1,6 @@
 import { el, header, rightSide, findChild, type Deps } from "../ui";
-import { cubeField } from "../router";
-import type { CubeKind } from "../cube/kind";
+import { courseField } from "../router";
+import type { CubeKind, Method } from "../cube/kind";
 import { findLayer, findStep, caseSetup, caseKey } from "../data/lesson";
 import { createThumb } from "../cube/thumb";
 import type { Step } from "../data/types";
@@ -20,10 +20,18 @@ function goalPicture(step: Step, cube: CubeKind): HTMLElement {
   );
 }
 
-export function renderCases(root: HTMLElement, deps: Deps, childId: string, layerId: string, stepId: string, cube: CubeKind = "3x3") {
-  const on = cubeField(cube);
-  const layer = findLayer(layerId, cube)!;
-  const step = findStep(layerId, stepId, cube)!;
+export function renderCases(
+  root: HTMLElement,
+  deps: Deps,
+  childId: string,
+  layerId: string,
+  stepId: string,
+  cube: CubeKind = "3x3",
+  method: Method = "basic",
+) {
+  const on = courseField(cube, method);
+  const layer = findLayer(layerId, cube, method)!;
+  const step = findStep(layerId, stepId, cube, method)!;
   const child = findChild(deps, childId);
   const sideNote = youSay(stepSideNote(step, cube), child);
   const back = () =>

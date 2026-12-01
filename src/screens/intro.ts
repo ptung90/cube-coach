@@ -1,11 +1,11 @@
 import { el, header, rightSide, findChild, type Cleanup, type Deps } from "../ui";
-import { introCards, cubeField } from "../router";
+import { introCards, courseField } from "../router";
 import { getLesson, facesInLesson } from "../data/lesson";
 import { createThumb } from "../cube/thumb";
 import { mountIntroPlayer, type IntroPlayer } from "../cube/intro-player";
 import { moveArrow, moveLabelVi, parseAlg, type Move } from "../cube/moves";
 import type { Focus } from "../cube/mask";
-import type { CubeKind } from "../cube/kind";
+import type { CubeKind, Method } from "../cube/kind";
 import { introSay, moveSay, PIECE_SAY } from "../voice/phrases";
 import { layerRoute } from "./layers";
 
@@ -33,15 +33,22 @@ const CARDS: Record<CubeKind, CardKind[]> = {
 };
 
 /** "Làm quen" card n (1..introCards(cube)): one picture, one short line, one spoken sentence. */
-export function renderIntro(root: HTMLElement, deps: Deps, childId: string, card: number, cube: CubeKind = "3x3"): Cleanup {
+export function renderIntro(
+  root: HTMLElement,
+  deps: Deps,
+  childId: string,
+  card: number,
+  cube: CubeKind = "3x3",
+  method: Method = "basic",
+): Cleanup {
   const child = findChild(deps, childId);
-  const on = cubeField(cube);
+  const on = courseField(cube, method);
   const total = introCards(cube);
   const kind = CARDS[cube][card - 1];
   const all = cube === "2x2" ? ALL_2X2 : ALL;
   const say = (t: string) => deps.speech.speak(t);
   const go = (n: number) => deps.navigate({ name: "intro", childId, card: n, ...on });
-  const layers = getLesson(cube).layers;
+  const layers = getLesson(cube, method).layers;
 
   const cubeBox = el("div", { class: "case-cube-box intro-cube-box" });
   const extra = el("div", { class: "intro-extra" });
@@ -113,7 +120,7 @@ export function renderIntro(root: HTMLElement, deps: Deps, childId: string, card
           say(moveSay(m, false));
         },
       }, `${moveArrow(m)} ${m.text}`);
-    const rows = facesInLesson(cube).map((f) => {
+    const rows = facesInLesson(cube, method).map((f) => {
       const [cw, ccw] = parseAlg(`${f} ${f}'`);
       return el("div", { class: "turn-row" }, turnBtn(cw), turnBtn(ccw));
     });
@@ -134,7 +141,7 @@ export function renderIntro(root: HTMLElement, deps: Deps, childId: string, card
         return {
           node: createThumb(last.setup ?? "", last.focus, last.view, cube),
           caption: layer.title,
-          onclick: () => deps.navigate(layerRoute(layer, childId, cube)),
+          onclick: () => deps.navigate(layerRoute(layer, childId, cube, method)),
         };
       }),
     );
@@ -151,7 +158,7 @@ export function renderIntro(root: HTMLElement, deps: Deps, childId: string, card
   const next =
     card < total
       ? el("button", { class: "pill pill-main", onclick: () => go(card + 1) }, "Tiếp ›")
-      : el("button", { class: "pill pill-main", onclick: () => deps.navigate(layerRoute(layers[0], childId, cube)) }, "Bắt đầu Tầng 1 ›");
+      : el("button", { class: "pill pill-main", onclick: () => deps.navigate(layerRoute(layers[0], childId, cube, method)) }, "Bắt đầu Tầng 1 ›");
 
   root.replaceChildren(
     header("Làm quen", () => deps.navigate({ name: "layers", childId, ...on }), rightSide(deps, childId)),

@@ -1,7 +1,7 @@
 import "./styles.css";
 import { defaultStore } from "./store";
 import { defaultSpeech, applyVoiceUi } from "./speech";
-import { parseHash, toHash, resolveRoute, cubeOf, type Route } from "./router";
+import { parseHash, toHash, resolveRoute, cubeOf, methodOf, type Route } from "./router";
 import type { Cleanup, Deps } from "./ui";
 import { renderChildren } from "./screens/children";
 import { renderLayers } from "./screens/layers";
@@ -43,11 +43,11 @@ function render() {
   switch (r.name) {
     case "children": return renderChildren(root, deps);
     case "debug": return renderDebug(root, deps);
-    case "layers": return renderLayers(root, deps, r.childId, cubeOf(r));
-    case "intro": cleanup = renderIntro(root, deps, r.childId, r.card, cubeOf(r)); return;
-    case "steps": return renderSteps(root, deps, r.childId, r.layerId, cubeOf(r));
-    case "cases": return renderCases(root, deps, r.childId, r.layerId, r.stepId, cubeOf(r));
-    case "case": cleanup = renderCase(root, deps, r.childId, r.layerId, r.stepId, r.caseId, cubeOf(r)); return;
+    case "layers": return renderLayers(root, deps, r.childId, cubeOf(r), methodOf(r));
+    case "intro": cleanup = renderIntro(root, deps, r.childId, r.card, cubeOf(r), methodOf(r)); return;
+    case "steps": return renderSteps(root, deps, r.childId, r.layerId, cubeOf(r), methodOf(r));
+    case "cases": return renderCases(root, deps, r.childId, r.layerId, r.stepId, cubeOf(r), methodOf(r));
+    case "case": cleanup = renderCase(root, deps, r.childId, r.layerId, r.stepId, r.caseId, cubeOf(r), methodOf(r)); return;
   }
 }
 

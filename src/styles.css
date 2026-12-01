@@ -9,6 +9,7 @@
   --l1: #ffffff;
   --l2: #3fbf6f;
   --l3: #ffd23f;
+  --l4: #ff9f43;
   --radius: 22px;
   --shadow: 0 4px 0 #ecdcc0;
   font-family: "Baloo 2", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -49,12 +50,15 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .cards { display: grid; gap: 16px; }
 
 /* 3×3 | 2×2 switch on the layers screen */
-.cube-switch {
+.cube-switch, .method-switch {
   display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 auto 16px; max-width: 420px;
   padding: 4px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow);
 }
 .cube-switch button { min-height: 52px; border-radius: 999px; font-size: 24px; font-weight: 800; color: var(--muted); }
 .cube-switch button.on { background: var(--accent); color: var(--accent-ink); }
+.method-switch { margin-top: -8px; }
+.method-switch button { min-height: 52px; border-radius: 999px; font-size: 20px; font-weight: 800; color: var(--muted); }
+.method-switch button.on { background: var(--accent); color: var(--accent-ink); }
 .card {
   display: grid; grid-template-columns: 72px auto 1fr auto; align-items: center; gap: 16px;
   min-height: 110px; padding: 12px 20px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow);
@@ -68,6 +72,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .layer-1 .card-num { background: #e9e4f5; color: var(--ink); }
 .layer-2 .card-num { background: var(--l2); }
 .layer-3 .card-num { background: var(--l3); color: var(--ink); }
+.layer-4 .card-num { background: var(--l4); color: var(--ink); }
 .card-text { display: flex; flex-direction: column; }
 .card-text strong { font-size: 30px; line-height: 1.1; }
 .card-text small { font-size: 20px; color: var(--muted); }

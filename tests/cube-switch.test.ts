@@ -2,7 +2,7 @@
 import { createStore } from "../src/store";
 import type { Deps } from "../src/ui";
 import type { Route } from "../src/router";
-import type { CubeKind } from "../src/cube/kind";
+import type { CubeKind, Method } from "../src/cube/kind";
 import { parseAlg } from "../src/cube/moves";
 
 const plays: string[] = [];
@@ -60,27 +60,27 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-/** Render a screen into a fresh root and tap all of its buttons (except the 3×3 | 2×2 switch). */
+/** Render a screen into a fresh root and tap all of its buttons (except the cube and method switches). */
 function tapAll(render: (root: HTMLElement) => unknown) {
   const root = document.createElement("div");
   document.body.replaceChildren(root);
   render(root);
   for (const b of [...root.querySelectorAll("button")]) {
-    if (b.closest(".cube-switch") || b.classList.contains("sound-toggle")) continue;
+    if (b.closest(".cube-switch") || b.closest(".method-switch") || b.classList.contains("sound-toggle")) continue;
     b.click();
   }
 }
 
-function sweepRoutes(cube: CubeKind): Route[] {
+function sweepRoutes(cube: CubeKind, method: Method = "basic"): Route[] {
   const { deps, routes, child } = makeDeps();
   const id = child.id;
-  tapAll((root) => renderLayers(root, deps, id, cube));
-  for (let n = 1; n <= (cube === "2x2" ? 4 : 5); n++) tapAll((root) => renderIntro(root, deps, id, n, cube));
-  for (const layer of getLesson(cube).layers) {
-    tapAll((root) => renderSteps(root, deps, id, layer.id, cube));
+  tapAll((root) => renderLayers(root, deps, id, cube, method));
+  for (let n = 1; n <= (cube === "2x2" ? 4 : 5); n++) tapAll((root) => renderIntro(root, deps, id, n, cube, method));
+  for (const layer of getLesson(cube, method).layers) {
+    tapAll((root) => renderSteps(root, deps, id, layer.id, cube, method));
     for (const step of layer.steps) {
-      tapAll((root) => renderCases(root, deps, id, layer.id, step.id, cube));
-      for (const c of step.cases) tapAll((root) => renderCase(root, deps, id, layer.id, step.id, c.id, cube));
+      tapAll((root) => renderCases(root, deps, id, layer.id, step.id, cube, method));
+      for (const c of step.cases) tapAll((root) => renderCase(root, deps, id, layer.id, step.id, c.id, cube, method));
     }
   }
   return routes;
@@ -94,10 +94,84 @@ test("every link on a 2x2 screen stays on the 2x2", () => {
   expect(routes.filter((r) => !("cube" in r) || r.cube !== "2x2")).toEqual([]);
 });
 
-test("links on 3x3 screens never carry a cube field", () => {
+test("links on basic 3x3 screens never carry a cube or method field", () => {
   const routes = sweepRoutes("3x3").filter(childScoped);
   expect(routes.length).toBeGreaterThan(20);
-  expect(routes.filter((r) => "cube" in r)).toEqual([]);
+  expect(routes.filter((r) => "cube" in r || "method" in r)).toEqual([]);
+});
+
+test("every link on a CFOP dễ screen stays in CFOP dễ", () => {
+  const routes = sweepRoutes("3x3", "cfop2").filter(childScoped);
+  expect(routes.length).toBeGreaterThan(30);
+  expect(routes.filter((r) => "cube" in r || !("method" in r) || r.method !== "cfop2")).toEqual([]);
+});
+
+describe("method switch", () => {
+  const methodButtons = (root: HTMLElement) => [...root.querySelectorAll(".method-switch button")] as HTMLButtonElement[];
+
+  test("shows on 3×3 only, switches method, and the choice is remembered", () => {
+    const { deps, routes, store, child } = makeDeps();
+    const root = document.createElement("div");
+    renderLayers(root, deps, child.id);
+    const buttons = methodButtons(root);
+    expect(buttons.map((b) => b.textContent)).toEqual(["Cơ bản", "CFOP dễ"]);
+    expect(buttons[0].classList.contains("on")).toBe(true);
+    expect(buttons[0].getAttribute("aria-pressed")).toBe("true");
+    buttons[1].click();
+    expect(routes.at(-1)).toEqual({ name: "layers", childId: child.id, method: "cfop2" });
+    renderLayers(root, deps, child.id, "3x3", "cfop2");
+    expect(store.lastMethod(child.id)).toBe("cfop2");
+    expect(root.querySelector(".method-switch .on")?.textContent).toBe("CFOP dễ");
+    renderLayers(root, deps, child.id, "2x2");
+    expect(root.querySelector(".method-switch")).toBeNull();
+  });
+
+  test("from 2×2, the 3×3 button returns to the last 3×3 method", () => {
+    const { deps, routes, store, child } = makeDeps();
+    store.setLastMethod(child.id, "cfop2");
+    const root = document.createElement("div");
+    renderLayers(root, deps, child.id, "2x2");
+    expect(store.lastMethod(child.id)).toBe("cfop2");
+    ([...root.querySelectorAll(".cube-switch button")] as HTMLButtonElement[]).find((b) => b.textContent === "▦ 3×3")!.click();
+    expect(routes.at(-1)).toEqual({ name: "layers", childId: child.id, method: "cfop2" });
+  });
+
+  test("tapping a person opens their last cube and method", () => {
+    const { deps, routes, store, child } = makeDeps();
+    store.setLastMethod(child.id, "cfop2");
+    const root = document.createElement("div");
+    renderChildren(root, deps);
+    (root.querySelector(".kid") as HTMLButtonElement).click();
+    expect(routes.at(-1)).toEqual({ name: "layers", childId: child.id, method: "cfop2" });
+  });
+
+  test("a deep link into a CFOP dễ case does not change the remembered method", () => {
+    const { deps, store, child } = makeDeps();
+    const root = document.createElement("div");
+    renderCases(root, deps, child.id, "oll2", "oll-corners", "3x3", "cfop2");
+    renderCase(root, deps, child.id, "oll2", "oll-corners", "sune", "3x3", "cfop2");
+    expect(store.lastMethod(child.id)).toBe("basic");
+  });
+
+  test("shared layers show the same ⭐ in both methods", () => {
+    const { deps, store, child } = makeDeps();
+    store.toggleLearned(child.id, "layer-1/daisy/middle");
+    const starsOfLayer1 = (method: Method) => {
+      const root = document.createElement("div");
+      renderLayers(root, deps, child.id, "3x3", method);
+      return root.querySelector(".card.layer-1")!.lastElementChild!.textContent;
+    };
+    expect(starsOfLayer1("cfop2")).toBe(starsOfLayer1("basic"));
+    expect(starsOfLayer1("basic")).toMatch(/1/);
+  });
+
+  test("CFOP dễ intro ends at its layer 1", () => {
+    const { deps, routes, child } = makeDeps();
+    const root = document.createElement("div");
+    renderIntro(root, deps, child.id, 5, "3x3", "cfop2");
+    [...root.querySelectorAll("button")].find((b) => b.textContent?.includes("Bắt đầu Tầng 1"))!.click();
+    expect(routes.at(-1)).toEqual({ name: "steps", childId: child.id, layerId: "layer-1", method: "cfop2" });
+  });
 });
 
 test("the 3×3 | 2×2 switch changes cube and the choice is remembered", () => {

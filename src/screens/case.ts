@@ -1,6 +1,6 @@
 import { el, header, rightSide, findChild, type Cleanup, type Deps } from "../ui";
-import { cubeField } from "../router";
-import type { CubeKind } from "../cube/kind";
+import { courseField } from "../router";
+import type { CubeKind, Method } from "../cube/kind";
 import { youSay } from "../address";
 import { findStep, findCase, caseSetup, caseKey } from "../data/lesson";
 import { mountCasePlayer } from "../cube/player";
@@ -15,10 +15,11 @@ export function renderCase(
   stepId: string,
   caseId: string,
   cube: CubeKind = "3x3",
+  method: Method = "basic",
 ): Cleanup {
-  const on = cubeField(cube);
-  const step = findStep(layerId, stepId, cube)!;
-  const c = findCase(layerId, stepId, caseId, cube)!;
+  const on = courseField(cube, method);
+  const step = findStep(layerId, stepId, cube, method)!;
+  const c = findCase(layerId, stepId, caseId, cube, method)!;
   const key = caseKey(layerId, stepId, caseId, cube);
   const say = (t: string) => deps.speech.speak(t);
   const child = findChild(deps, childId);
@@ -53,7 +54,7 @@ export function renderCase(
   };
   paintStar();
 
-  const nextCase = c.next ? findCase(layerId, stepId, c.next, cube) : undefined;
+  const nextCase = c.next ? findCase(layerId, stepId, c.next, cube, method) : undefined;
   const nextCaseBtn = nextCase
     ? el(
         "button",

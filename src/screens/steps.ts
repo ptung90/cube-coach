@@ -1,13 +1,20 @@
 import { el, header, stars, rightSide, type Deps } from "../ui";
-import { cubeField } from "../router";
-import type { CubeKind } from "../cube/kind";
+import { courseField } from "../router";
+import type { CubeKind, Method } from "../cube/kind";
 import { findLayer, caseKeysOfStep } from "../data/lesson";
 import { createThumb } from "../cube/thumb";
 import { layerIntro } from "../voice/phrases";
 
-export function renderSteps(root: HTMLElement, deps: Deps, childId: string, layerId: string, cube: CubeKind = "3x3") {
-  const on = cubeField(cube);
-  const layer = findLayer(layerId, cube)!;
+export function renderSteps(
+  root: HTMLElement,
+  deps: Deps,
+  childId: string,
+  layerId: string,
+  cube: CubeKind = "3x3",
+  method: Method = "basic",
+) {
+  const on = courseField(cube, method);
+  const layer = findLayer(layerId, cube, method)!;
   const cards = layer.steps.map((step) => {
     const keys = caseKeysOfStep(layer, step, cube);
     return el("button", {
