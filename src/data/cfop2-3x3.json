@@ -15,7 +15,11 @@
           "sideColors": false,
           "thumb": "2d-ll",
           "focus": {
-            "regular": [],
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ],
             "topOnly": [
               "yellow-edges"
             ]
@@ -72,7 +76,11 @@
           "sideColors": false,
           "thumb": "2d-ll",
           "focus": {
-            "regular": [],
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ],
             "topOnly": [
               "yellow-edges",
               "yellow-corners"
@@ -167,6 +175,9 @@
           "thumb": "2d-ll",
           "focus": {
             "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges",
               "yellow-edges",
               "yellow-corners"
             ]
@@ -222,6 +233,9 @@
           "thumb": "2d-ll",
           "focus": {
             "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges",
               "yellow-edges",
               "yellow-corners"
             ]

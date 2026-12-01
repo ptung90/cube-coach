@@ -15,10 +15,21 @@ export const COURSES: readonly Course[] = [
 
 const BASIC_3X3 = data3 as unknown as Lesson;
 const LESSON_2X2 = data2 as unknown as Lesson;
-/** CFOP dễ reuses the beginner layers 1–2 (the same objects, so the same ⭐ keys), then 2-look OLL and PLL. */
+/** Colour the dimmed pieces instead: CFOP learners follow the white pieces to check a formula. */
+const undim = (layer: Layer): Layer => ({
+  ...layer,
+  steps: layer.steps.map((s) => {
+    const { dim, ...focus } = s.focus;
+    return { ...s, focus: { ...focus, regular: [...(dim ?? []), ...focus.regular] } };
+  }),
+});
+/**
+ * CFOP dễ reuses the beginner layers 1–2 (same ids, so the same ⭐ keys), with Tầng 2's white pieces
+ * in colour rather than dimmed, then 2-look OLL and PLL.
+ */
 const CFOP2_3X3: Lesson = {
   method: "cfop2-3x3",
-  layers: [BASIC_3X3.layers[0], BASIC_3X3.layers[1], ...(dataCfop2 as unknown as Pick<Lesson, "layers">).layers],
+  layers: [BASIC_3X3.layers[0], undim(BASIC_3X3.layers[1]), ...(dataCfop2 as unknown as Pick<Lesson, "layers">).layers],
 };
 
 /** The lesson of a course; the 2×2 ignores the method. */

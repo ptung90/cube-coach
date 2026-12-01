@@ -39,9 +39,30 @@ async function anyHold(step: Step, c: Case): Promise<boolean> {
   return true;
 }
 
-test("CFOP dễ shares the beginner layers 1–2 as the same objects", () => {
+test("CFOP dễ shares the beginner layers 1–2: same ids everywhere, so the same ⭐ keys", () => {
   expect(cfop.layers[0]).toBe(getLesson().layers[0]);
-  expect(cfop.layers[1]).toBe(getLesson().layers[1]);
+  const ids = (l: (typeof cfop.layers)[number]) => ({ id: l.id, steps: l.steps.map((s) => [s.id, s.cases.map((c) => c.id)]) });
+  expect(ids(cfop.layers[1])).toEqual(ids(getLesson().layers[1]));
+  // Only the colouring differs; formulas and words are the beginner ones.
+  cfop.layers[1].steps.forEach((s, i) => {
+    const b = getLesson().layers[1].steps[i];
+    expect({ ...s, focus: null }).toEqual({ ...b, focus: null });
+  });
+});
+
+describe("CFOP dễ colours the white pieces from Tầng 2 on (people watch the white to follow a formula)", () => {
+  const WHITE = ["white-edges", "white-corners"];
+  const steps = cfop.layers.slice(1).flatMap((l) => l.steps.map((s) => [s.id, s] as const));
+  test.each(steps)("%s: white in colour, never dimmed", (_id, s) => {
+    expect(s.focus.regular).toEqual(expect.arrayContaining(WHITE));
+    expect(s.focus.dim ?? []).toEqual([]);
+  });
+  test.each(steps.filter(([, s]) => s.thumb === "2d-ll"))("%s: the middle layer is in colour too", (_id, s) => {
+    expect(s.focus.regular).toContain("middle-edges");
+  });
+  test("Cơ bản keeps its dimmed white on Tầng 2", () => {
+    expect(getLesson().layers[1].steps[0].focus.dim).toEqual(["white-edges", "white-corners"]);
+  });
 });
 
 test("3x3 layer ids are unique across methods except the shared ones", () => {
