@@ -1,7 +1,7 @@
 import type { Child } from "../store";
 import type { Case, Layer, Step } from "../data/types";
 import { youSay } from "../address";
-import { getLesson } from "../data/lesson";
+import { getLesson, COURSES } from "../data/lesson";
 import type { CubeKind } from "../cube/kind";
 import { moveLabelVi, parseAlg, type Move } from "../cube/moves";
 
@@ -62,9 +62,12 @@ const PEOPLE: (Child | undefined)[] = [undefined, { id: "", name: "", avatar: ""
 export function allPhrases(): string[] {
   const out = new Set<string>([PRAISE, SOUND_ON, ...Object.values(PIECE_SAY)]);
   for (const p of PEOPLE) out.add(layersHello(p)).add(pickAvatar(p));
+  // Intro cards are per cube (CFOP dễ reuses the 3×3 cards); lessons are per course.
   for (const cube of ["3x3", "2x2"] as CubeKind[]) {
     for (const p of PEOPLE) INTRO_SAYS[cube].forEach((_, i) => out.add(introSay(i + 1, p, cube)));
-    for (const layer of getLesson(cube).layers) {
+  }
+  for (const { cube, method } of COURSES) {
+    for (const layer of getLesson(cube, method).layers) {
       out.add(layerIntro(layer));
       for (const step of layer.steps) {
         for (const p of PEOPLE) out.add(stepIntro(step, p, cube));

@@ -27,3 +27,15 @@ test(`every sentence has a clip and no clip is left over (${HOW})`, () => {
   expect(ids.filter((id) => !onDisk.includes(id))).toEqual([]);
   expect(onDisk.filter((id) => !ids.includes(id))).toEqual([]);
 });
+
+test("every CFOP dễ hold and step intro is spoken", async () => {
+  const { getLesson } = await import("../src/data/lesson");
+  const { caseHold, stepIntro } = await import("../src/voice/phrases");
+  const all = new Set(allPhrases());
+  for (const layer of getLesson("3x3", "cfop2").layers) {
+    for (const step of layer.steps) {
+      expect(all.has(stepIntro(step, undefined, "3x3")), step.id).toBe(true);
+      for (const c of step.cases) expect(all.has(caseHold(c)), `${step.id}/${c.id}`).toBe(true);
+    }
+  }
+});
