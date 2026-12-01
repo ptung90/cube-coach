@@ -1,4 +1,4 @@
-import { parseHash, toHash, resolveRoute, introCards, cubeOf, cubeField, type Route } from "../src/router";
+import { parseHash, toHash, resolveRoute, introCards, cubeOf, cubeField, courseField, methodOf, type Route } from "../src/router";
 import { createStore } from "../src/store";
 
 const routes: Route[] = [
@@ -119,5 +119,52 @@ describe("2x2 routes", () => {
     expect(resolveRoute(parseHash(`#/c/${id}/2x2/l/layer-1/s/daisy`), store)).toEqual({ name: "steps", childId: id, layerId: "layer-1", cube: "2x2" });
     const ok = parseHash(`#/c/${id}/2x2/l/layer-2/s/yellow-corners-twist/k/demo`);
     expect(resolveRoute(ok, store)).toEqual(ok);
+  });
+});
+
+describe("cfop2 routes", () => {
+  const cf: [Route, string][] = [
+    [{ name: "layers", childId: "a1", method: "cfop2" }, "#/c/a1/cfop2"],
+    [{ name: "intro", childId: "a1", card: 3, method: "cfop2" }, "#/c/a1/cfop2/intro/3"],
+    [{ name: "steps", childId: "a1", layerId: "oll2", method: "cfop2" }, "#/c/a1/cfop2/l/oll2"],
+    [{ name: "cases", childId: "a1", layerId: "oll2", stepId: "oll-corners", method: "cfop2" }, "#/c/a1/cfop2/l/oll2/s/oll-corners"],
+    [{ name: "case", childId: "a1", layerId: "oll2", stepId: "oll-corners", caseId: "sune", method: "cfop2" }, "#/c/a1/cfop2/l/oll2/s/oll-corners/k/sune"],
+  ];
+  test.each(cf)("%o ↔ %s", (r, h) => {
+    expect(toHash(r)).toBe(h);
+    expect(parseHash(h)).toEqual(r);
+    expect(methodOf(r)).toBe("cfop2");
+    expect(cubeOf(r)).toBe("3x3");
+  });
+  test("old routes are basic and never carry a method field", () => {
+    const old = [...routes, parseHash("#/c/a1/2x2/l/layer-2"), parseHash("#/c/a1/intro/2")];
+    for (const r of old) {
+      expect(methodOf(r)).toBe("basic");
+      expect("method" in parseHash(toHash(r))).toBe(false);
+    }
+  });
+  test("courseField", () => {
+    expect(courseField("3x3")).toEqual({});
+    expect(courseField("3x3", "basic")).toEqual({});
+    expect(courseField("3x3", "cfop2")).toEqual({ method: "cfop2" });
+    expect(courseField("2x2", "cfop2")).toEqual({ cube: "2x2" });
+    expect(cubeField("2x2")).toEqual({ cube: "2x2" });
+  });
+  test("a hash with both 2x2 and cfop2 goes to children", () => {
+    expect(parseHash("#/c/a1/cfop2/2x2")).toEqual({ name: "children" });
+    expect(parseHash("#/c/a1/2x2/cfop2")).toEqual({ name: "children" });
+  });
+
+  const store = createStore(null);
+  const id = store.addChild("Bin", "🐯").id;
+  test("ids are looked up in the lesson of the route's method", () => {
+    expect(resolveRoute(parseHash(`#/c/${id}/cfop2/l/layer-3`), store)).toEqual({ name: "layers", childId: id, method: "cfop2" });
+    expect(resolveRoute(parseHash(`#/c/${id}/l/oll2`), store)).toEqual({ name: "layers", childId: id });
+    expect(resolveRoute(parseHash(`#/c/${id}/cfop2/l/oll2/s/nope`), store)).toEqual({ name: "steps", childId: id, layerId: "oll2", method: "cfop2" });
+    expect(resolveRoute(parseHash(`#/c/${id}/cfop2/l/pll2/s/pll-edges/k/nope`), store))
+      .toEqual({ name: "cases", childId: id, layerId: "pll2", stepId: "pll-edges", method: "cfop2" });
+    const shared = parseHash(`#/c/${id}/cfop2/l/layer-1/s/daisy/k/middle`);
+    expect(resolveRoute(shared, store)).toEqual(shared);
+    expect(resolveRoute({ name: "intro", childId: id, card: 5, method: "cfop2" }, store)).toEqual({ name: "intro", childId: id, card: 5, method: "cfop2" });
   });
 });

@@ -134,3 +134,25 @@ test("2x2 stars do not count towards 3x3 stars", () => {
   expect(st.countLearned(c.id, ["layer-1/white-corners/right"])).toBe(0);
   expect(st.countLearned(c.id, ["2x2/layer-1/white-corners/right"])).toBe(1);
 });
+
+test("lastMethod: basic by default, remembered, cleared when the person is removed", () => {
+  const s = new MemStorage();
+  const a = createStore(s);
+  const bin = a.addChild("Bin", "🐯");
+  expect(a.lastMethod(bin.id)).toBe("basic");
+  a.setLastMethod(bin.id, "cfop2");
+  expect(createStore(s).lastMethod(bin.id)).toBe("cfop2");
+  a.removeChild(bin.id);
+  expect(createStore(s).lastMethod(bin.id)).toBe("basic");
+  expect(JSON.parse(s.getItem("cube-coach:v1")!).lastMethod ?? {}).not.toHaveProperty(bin.id);
+});
+
+test("lastMethod: an unknown stored value reads as basic", () => {
+  const s = new MemStorage();
+  const a = createStore(s);
+  const bin = a.addChild("Bin", "🐯");
+  const raw = JSON.parse(s.getItem("cube-coach:v1")!);
+  raw.lastMethod = { [bin.id]: "weird" };
+  s.setItem("cube-coach:v1", JSON.stringify(raw));
+  expect(createStore(s).lastMethod(bin.id)).toBe("basic");
+});

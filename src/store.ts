@@ -1,4 +1,4 @@
-import type { CubeKind } from "./cube/kind";
+import type { CubeKind, Method } from "./cube/kind";
 
 export type Child = { id: string; name: string; avatar: string; birthYear?: number };
 
@@ -19,6 +19,9 @@ export type Store = {
   /** The cube this person used last (3×3 until they pick the 2×2). */
   lastCube(childId: string): CubeKind;
   setLastCube(childId: string, cube: CubeKind): void;
+  /** The 3×3 method this person used last (basic until they pick CFOP dễ). */
+  lastMethod(childId: string): Method;
+  setLastMethod(childId: string, method: Method): void;
 };
 
 type Data = {
@@ -26,6 +29,7 @@ type Data = {
   learned: Record<string, string[]>;
   settings?: { sound?: boolean; mirror?: boolean };
   lastCube?: Record<string, CubeKind>;
+  lastMethod?: Record<string, Method>;
 };
 
 const KEY = "cube-coach:v1";
@@ -78,6 +82,7 @@ export function createStore(storage: Storage | null): Store {
       data.children = data.children.filter((c) => c.id !== id);
       delete data.learned[id];
       if (data.lastCube) delete data.lastCube[id];
+      if (data.lastMethod) delete data.lastMethod[id];
       save();
     },
     isLearned: (childId, caseKey) => (data.learned[childId] ?? []).includes(caseKey),
@@ -102,6 +107,11 @@ export function createStore(storage: Storage | null): Store {
     lastCube: (childId) => (data.lastCube?.[childId] === "2x2" ? "2x2" : "3x3"),
     setLastCube(childId, cube) {
       data.lastCube = { ...data.lastCube, [childId]: cube };
+      save();
+    },
+    lastMethod: (childId) => (data.lastMethod?.[childId] === "cfop2" ? "cfop2" : "basic"),
+    setLastMethod(childId, method) {
+      data.lastMethod = { ...data.lastMethod, [childId]: method };
       save();
     },
     countLearned: (childId, caseKeys) => caseKeys.filter((k) => (data.learned[childId] ?? []).includes(k)).length,
