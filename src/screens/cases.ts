@@ -43,7 +43,7 @@ export function renderCases(
     el(
       "button",
       { class: "tile", onclick: () => deps.navigate({ name: "case", childId, layerId, stepId, caseId: c.id, ...on }) },
-      createThumb(caseSetup(c), step.focus, "top", cube),
+      createThumb(caseSetup(c), step.focus, "top", cube, step.thumb ?? "3d"),
       el("span", { class: "tile-name" }, deps.store.isLearned(childId, caseKey(layerId, stepId, c.id, cube)) ? `⭐ ${c.name}` : c.name),
     ),
   );

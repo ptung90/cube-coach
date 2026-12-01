@@ -32,7 +32,14 @@ vi.mock("../src/cube/player", () => ({
     destroy: () => {},
   }),
 }));
-vi.mock("../src/cube/thumb", () => ({ createThumb: () => document.createElement("div"), VIEW: { latitude: 30, longitude: 30 } }));
+const thumbCalls: unknown[][] = [];
+vi.mock("../src/cube/thumb", () => ({
+  createThumb: (...a: unknown[]) => {
+    thumbCalls.push(a);
+    return document.createElement("div");
+  },
+  VIEW: { latitude: 30, longitude: 30 },
+}));
 
 const { renderLayers } = await import("../src/screens/layers");
 const { renderSteps } = await import("../src/screens/steps");
@@ -214,4 +221,42 @@ test("2x2 intro shows 4 dots and the last card starts 2x2 layer 1", () => {
   expect(root.querySelectorAll(".intro-dot")).toHaveLength(4);
   [...root.querySelectorAll("button")].find((b) => b.textContent?.includes("Bắt đầu Tầng 1"))!.click();
   expect(routes.at(-1)).toEqual({ name: "cases", childId: child.id, layerId: "layer-1", stepId: "white-corners", cube: "2x2" });
+});
+
+describe("case pictures", () => {
+  const tileAndGoalCalls = (method: Method, layerId: string, stepId: string) => {
+    const { deps, child } = makeDeps();
+    const step = getLesson("3x3", method).layers.find((l) => l.id === layerId)!.steps.find((s) => s.id === stepId)!;
+    thumbCalls.length = 0;
+    renderCases(document.createElement("div"), deps, child.id, layerId, stepId, "3x3", method);
+    return { tiles: thumbCalls.filter((a) => a[1] === step.focus), goal: thumbCalls.filter((a) => a[1] === step.goalShow.focus), step };
+  };
+
+  test("OLL/PLL tiles are 2D, the goal picture stays 3D", () => {
+    for (const layer of getLesson("3x3", "cfop2").layers.slice(2)) {
+      for (const step of layer.steps) {
+        const { tiles, goal } = tileAndGoalCalls("cfop2", layer.id, step.id);
+        expect(tiles.length).toBe(step.cases.length);
+        expect(tiles.every((a) => a[4] === "2d-ll")).toBe(true);
+        expect(goal).toHaveLength(1);
+        expect(goal[0][4]).not.toBe("2d-ll");
+      }
+    }
+  });
+
+  test("beginner tiles stay 3D", () => {
+    for (const step of getLesson().layers[2].steps) {
+      const { tiles } = tileAndGoalCalls("basic", "layer-3", step.id);
+      expect(tiles.length).toBe(step.cases.length);
+      expect(tiles.some((a) => a[4] === "2d-ll")).toBe(false);
+    }
+  });
+
+  test("the step cards of OLL/PLL use the 2D picture too", () => {
+    const { deps, child } = makeDeps();
+    thumbCalls.length = 0;
+    renderSteps(document.createElement("div"), deps, child.id, "oll2", "3x3", "cfop2");
+    expect(thumbCalls.length).toBe(2);
+    expect(thumbCalls.every((a) => a[4] === "2d-ll")).toBe(true);
+  });
 });

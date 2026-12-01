@@ -22,7 +22,7 @@ export function renderSteps(
       onclick: () => deps.navigate({ name: "cases", childId, layerId, stepId: step.id, ...on }),
     },
       el("span", { class: "card-num" }, String(step.order)),
-      el("span", { class: "card-thumb" }, createThumb("", step.focus, "top", cube)),
+      el("span", { class: "card-thumb" }, createThumb("", step.focus, "top", cube, step.thumb ?? "3d")),
       el("span", { class: "card-text" }, el("strong", {}, step.title)),
       stars(deps.store.countLearned(childId, keys), keys.length));
   });
