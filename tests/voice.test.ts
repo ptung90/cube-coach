@@ -1,5 +1,5 @@
 import recorded from "../src/voice/phrases.json";
-import { allPhrases, clipId } from "../src/voice/phrases";
+import { allPhrases, clipId, VOICED_COURSES } from "../src/voice/phrases";
 
 /** Clip ids present on disk, from file names like ../public/voice/0a1b2c3d.mp3. */
 const onDisk = Object.keys(import.meta.glob("../public/voice/*.mp3")).map((f) => f.slice(-12, -4));
@@ -38,4 +38,9 @@ test("every CFOP dễ hold and step intro is spoken", async () => {
       for (const c of step.cases) expect(all.has(caseHold(c)), `${step.id}/${c.id}`).toBe(true);
     }
   }
+});
+
+test("CFOP đủ has no voice: its course is not among the voiced ones", () => {
+  expect(VOICED_COURSES.some((c) => c.method === "cfop")).toBe(false);
+  expect(VOICED_COURSES.length).toBe(3);
 });

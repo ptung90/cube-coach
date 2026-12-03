@@ -4,10 +4,10 @@ import type { CubeKind, Method } from "./cube/kind";
 import { getLesson } from "./data/lesson";
 
 /**
- * The course of a route. `cube` is set only for the 2×2 and `method` only for CFOP dễ (never both),
- * so basic 3×3 routes (and their hashes) stay exactly as before.
+ * The course of a route. `cube` is set only for the 2×2 and `method` only for CFOP dễ / CFOP đủ
+ * (never both), so basic 3×3 routes (and their hashes) stay exactly as before.
  */
-type OnCube = { cube?: "2x2"; method?: "cfop2" };
+type OnCube = { cube?: "2x2"; method?: "cfop2" | "cfop" };
 
 export type Route =
   | { name: "children" }
@@ -22,16 +22,23 @@ export type Route =
 export const introCards = (cube: CubeKind): number => (cube === "2x2" ? 4 : 5);
 
 export const cubeOf = (r: Route): CubeKind => ("cube" in r && r.cube === "2x2" ? "2x2" : "3x3");
-export const methodOf = (r: Route): Method => ("method" in r && r.method === "cfop2" ? "cfop2" : "basic");
+export const methodOf = (r: Route): Method =>
+  "method" in r && (r.method === "cfop2" || r.method === "cfop") ? r.method : "basic";
 /** Spread into a route literal: `{ name: "layers", childId, ...courseField(cube, method) }`. The 2×2 ignores the method. */
 export const courseField = (cube: CubeKind, method: Method = "basic"): OnCube =>
-  cube === "2x2" ? { cube: "2x2" } : method === "cfop2" ? { method: "cfop2" } : {};
+  cube === "2x2" ? { cube: "2x2" } : method === "basic" ? {} : { method };
 export const cubeField = (cube: CubeKind): OnCube => courseField(cube);
 
-/** The hash segment of a route's course: "", "/2x2" or "/cfop2". */
-const courseSegment = (r: Route) => (cubeOf(r) === "2x2" ? "/2x2" : methodOf(r) === "cfop2" ? "/cfop2" : "");
+/** The hash segment of a route's course: "", "/2x2", "/cfop2" or "/cfop". */
+const courseSegment = (r: Route) => (cubeOf(r) === "2x2" ? "/2x2" : methodOf(r) === "basic" ? "" : `/${methodOf(r)}`);
 const courseOfSegment = (seg: string | undefined): OnCube =>
-  seg === "/2x2" ? courseField("2x2") : seg === "/cfop2" ? courseField("3x3", "cfop2") : {};
+  seg === "/2x2"
+    ? courseField("2x2")
+    : seg === "/cfop2"
+      ? courseField("3x3", "cfop2")
+      : seg === "/cfop"
+        ? courseField("3x3", "cfop")
+        : {};
 
 const enc = encodeURIComponent;
 
@@ -48,8 +55,8 @@ export function toHash(r: Route): string {
   }
 }
 
-const INTRO_RE = /^#\/c\/([^/]+)(\/2x2|\/cfop2)?\/intro(?:\/([^/]*))?\/?$/;
-const RE = /^#\/c\/([^/]+)(\/2x2|\/cfop2)?(?:\/l\/([^/]+)(?:\/s\/([^/]+)(?:\/k\/([^/]+))?)?)?$/;
+const INTRO_RE = /^#\/c\/([^/]+)(\/2x2|\/cfop2|\/cfop)?\/intro(?:\/([^/]*))?\/?$/;
+const RE = /^#\/c\/([^/]+)(\/2x2|\/cfop2|\/cfop)?(?:\/l\/([^/]+)(?:\/s\/([^/]+)(?:\/k\/([^/]+))?)?)?$/;
 
 export function parseHash(hash: string): Route {
   if (hash === "#/debug") return { name: "debug" };

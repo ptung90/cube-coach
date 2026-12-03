@@ -107,6 +107,12 @@ test("links on basic 3x3 screens never carry a cube or method field", () => {
   expect(routes.filter((r) => "cube" in r || "method" in r)).toEqual([]);
 });
 
+test("every link on a CFOP đủ screen stays in CFOP đủ", () => {
+  const routes = sweepRoutes("3x3", "cfop").filter(childScoped);
+  expect(routes.length).toBeGreaterThan(5);
+  expect(routes.filter((r) => "cube" in r || !("method" in r) || r.method !== "cfop")).toEqual([]);
+});
+
 test("every link on a CFOP dễ screen stays in CFOP dễ", () => {
   const routes = sweepRoutes("3x3", "cfop2").filter(childScoped);
   expect(routes.length).toBeGreaterThan(30);
@@ -121,7 +127,7 @@ describe("method switch", () => {
     const root = document.createElement("div");
     renderLayers(root, deps, child.id);
     const buttons = methodButtons(root);
-    expect(buttons.map((b) => b.textContent)).toEqual(["Cơ bản", "CFOP dễ"]);
+    expect(buttons.map((b) => b.textContent)).toEqual(["Cơ bản", "CFOP dễ", "CFOP đủ"]);
     expect(buttons[0].classList.contains("on")).toBe(true);
     expect(buttons[0].getAttribute("aria-pressed")).toBe("true");
     buttons[1].click();
@@ -129,6 +135,10 @@ describe("method switch", () => {
     renderLayers(root, deps, child.id, "3x3", "cfop2");
     expect(store.lastMethod(child.id)).toBe("cfop2");
     expect(root.querySelector(".method-switch .on")?.textContent).toBe("CFOP dễ");
+    methodButtons(root)[2].click();
+    expect(routes.at(-1)).toEqual({ name: "layers", childId: child.id, method: "cfop" });
+    renderLayers(root, deps, child.id, "3x3", "cfop");
+    expect(store.lastMethod(child.id)).toBe("cfop");
     renderLayers(root, deps, child.id, "2x2");
     expect(root.querySelector(".method-switch")).toBeNull();
   });

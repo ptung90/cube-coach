@@ -20,6 +20,8 @@ export type Step = {
   cases: Case[];
   /** Case pictures: a 3D cube (default) or a flat top-down last-layer diagram. */
   thumb?: "3d" | "2d-ll";
+  /** One hold for every case of the step (CFOP đủ: the picture is the hold); copied into cases without their own. */
+  hold?: string;
 };
 export type Case = {
   id: string;

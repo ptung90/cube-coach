@@ -156,3 +156,11 @@ test("lastMethod: an unknown stored value reads as basic", () => {
   s.setItem("cube-coach:v1", JSON.stringify(raw));
   expect(createStore(s).lastMethod(bin.id)).toBe("basic");
 });
+
+test("lastMethod remembers CFOP đủ", () => {
+  const s = new MemStorage();
+  const a = createStore(s);
+  const bin = a.addChild("Bin", "🐯");
+  a.setLastMethod(bin.id, "cfop");
+  expect(createStore(s).lastMethod(bin.id)).toBe("cfop");
+});

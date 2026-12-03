@@ -168,3 +168,24 @@ describe("cfop2 routes", () => {
     expect(resolveRoute({ name: "intro", childId: id, card: 5, method: "cfop2" }, store)).toEqual({ name: "intro", childId: id, card: 5, method: "cfop2" });
   });
 });
+
+describe("CFOP đủ routes", () => {
+  test("hash round-trips with the /cfop segment", () => {
+    const r: Route = { name: "case", childId: "a", layerId: "f2l", stepId: "f2l-white-up", caseId: "f2l-1", method: "cfop" };
+    expect(toHash(r)).toBe("#/c/a/cfop/l/f2l/s/f2l-white-up/k/f2l-1");
+    expect(parseHash(toHash(r))).toEqual(r);
+    expect(parseHash("#/c/a/cfop")).toEqual({ name: "layers", childId: "a", method: "cfop" });
+    expect(parseHash("#/c/a/cfop/intro/2")).toEqual({ name: "intro", childId: "a", card: 2, method: "cfop" });
+    expect(methodOf(parseHash("#/c/a/cfop"))).toBe("cfop");
+    expect(courseField("3x3", "cfop")).toEqual({ method: "cfop" });
+  });
+  test("CFOP dễ hashes are unchanged", () => {
+    expect(parseHash("#/c/a/cfop2")).toEqual({ name: "layers", childId: "a", method: "cfop2" });
+    expect(parseHash("#/c/a/cfop2/l/oll2")).toEqual({ name: "steps", childId: "a", layerId: "oll2", method: "cfop2" });
+  });
+  test("a link to a layer that has not shipped walks up to the CFOP đủ layers", () => {
+    const store = createStore(null);
+    const id = store.addChild("Bin", "🐯").id;
+    expect(resolveRoute(parseHash(`#/c/${id}/cfop/l/no-such-layer/s/x`), store)).toEqual({ name: "layers", childId: id, method: "cfop" });
+  });
+});

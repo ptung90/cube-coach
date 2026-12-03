@@ -47,6 +47,7 @@ function cubeSwitch(deps: Deps, childId: string, current: CubeKind): HTMLElement
 const METHODS: { method: Method; label: string }[] = [
   { method: "basic", label: "Cơ bản" },
   { method: "cfop2", label: "CFOP dễ" },
+  { method: "cfop", label: "CFOP đủ" },
 ];
 
 /** Under the cube switch, on the 3×3 only: which way to solve it. */

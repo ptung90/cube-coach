@@ -58,6 +58,9 @@ export const repeatIntro = (rep: NonNullable<Case["repeat"]>) => `${rep.sayName}
 /** One child of each form of address. */
 const PEOPLE: (Child | undefined)[] = [undefined, { id: "", name: "", avatar: "", birthYear: 1900 }];
 
+/** Courses with recorded voice: CFOP đủ is silent (its picture is the hold). */
+export const VOICED_COURSES = COURSES.filter((c) => c.method !== "cfop");
+
 /** Every sentence the app can speak, without duplicates. */
 export function allPhrases(): string[] {
   const out = new Set<string>([PRAISE, SOUND_ON, ...Object.values(PIECE_SAY)]);
@@ -66,7 +69,7 @@ export function allPhrases(): string[] {
   for (const cube of ["3x3", "2x2"] as CubeKind[]) {
     for (const p of PEOPLE) INTRO_SAYS[cube].forEach((_, i) => out.add(introSay(i + 1, p, cube)));
   }
-  for (const { cube, method } of COURSES) {
+  for (const { cube, method } of VOICED_COURSES) {
     for (const layer of getLesson(cube, method).layers) {
       out.add(layerIntro(layer));
       for (const step of layer.steps) {

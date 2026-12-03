@@ -1,6 +1,7 @@
 import data3 from "./beginner-3x3.json";
 import data2 from "./beginner-2x2.json";
 import dataCfop2 from "./cfop2-3x3.json";
+import dataCfop from "./cfop-3x3.json";
 import type { Case, Layer, Lesson, Step } from "./types";
 import type { CubeKind, Method } from "../cube/kind";
 import { invertAlg, parseAlg, type Face } from "../cube/moves";
@@ -10,6 +11,7 @@ export type Course = { cube: CubeKind; method: Method };
 export const COURSES: readonly Course[] = [
   { cube: "3x3", method: "basic" },
   { cube: "3x3", method: "cfop2" },
+  { cube: "3x3", method: "cfop" },
   { cube: "2x2", method: "basic" },
 ];
 
@@ -32,9 +34,35 @@ const CFOP2_3X3: Lesson = {
   layers: [BASIC_3X3.layers[0], undim(BASIC_3X3.layers[1]), ...(dataCfop2 as unknown as Pick<Lesson, "layers">).layers],
 };
 
+/** The standard (international) part of a "<standard> · <Vietnamese>" title. */
+export const shortTitle = (title: string): string => title.split(" · ")[0];
+
+/** Every case without its own hold takes its step's hold. */
+const withStepHolds = (layers: Layer[]): Layer[] =>
+  layers.map((l) => ({
+    ...l,
+    steps: l.steps.map((s) => ({ ...s, cases: s.cases.map((c) => ({ ...c, hold: c.hold ?? s.hold ?? "" })) })),
+  }));
+
+/** CFOP đủ's first layer: the beginner daisy and cross (same ids, so the same ⭐), with international names. */
+const CROSS_TITLES: Record<string, string> = { daisy: "Daisy · Bông hoa", "white-cross": "Cross · Dấu cộng trắng" };
+const crossLayer: Layer = {
+  ...BASIC_3X3.layers[0],
+  title: "Cross",
+  subtitle: "Dấu thập",
+  steps: BASIC_3X3.layers[0].steps.filter((s) => s.id in CROSS_TITLES).map((s) => ({ ...s, title: CROSS_TITLES[s.id] })),
+};
+/** CFOP đủ: the cross, then F2L, OLL and PLL in one look each. No voice: the picture is the hold. */
+const CFOP_3X3: Lesson = {
+  method: "cfop-3x3",
+  layers: [crossLayer, ...withStepHolds((dataCfop as unknown as Pick<Lesson, "layers">).layers)],
+};
+
+const LESSONS_3X3: Record<Method, Lesson> = { basic: BASIC_3X3, cfop2: CFOP2_3X3, cfop: CFOP_3X3 };
+
 /** The lesson of a course; the 2×2 ignores the method. */
 export const getLesson = (cube: CubeKind = "3x3", method: Method = "basic"): Lesson =>
-  cube === "2x2" ? LESSON_2X2 : method === "cfop2" ? CFOP2_3X3 : BASIC_3X3;
+  cube === "2x2" ? LESSON_2X2 : LESSONS_3X3[method];
 
 /** Faces turned by any case formula, in the order R L U D F B. */
 export function facesInLesson(cube: CubeKind = "3x3", method: Method = "basic"): Face[] {

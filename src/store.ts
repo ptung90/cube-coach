@@ -109,7 +109,10 @@ export function createStore(storage: Storage | null): Store {
       data.lastCube = { ...data.lastCube, [childId]: cube };
       save();
     },
-    lastMethod: (childId) => (data.lastMethod?.[childId] === "cfop2" ? "cfop2" : "basic"),
+    lastMethod: (childId) => {
+      const m = data.lastMethod?.[childId];
+      return m === "cfop2" || m === "cfop" ? m : "basic";
+    },
     setLastMethod(childId, method) {
       data.lastMethod = { ...data.lastMethod, [childId]: method };
       save();
