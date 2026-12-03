@@ -473,8 +473,960 @@
       ]
     },
     {
-      "id": "pll",
+      "id": "oll",
       "order": 3,
+      "title": "OLL",
+      "subtitle": "Mặt vàng",
+      "say": "",
+      "steps": [
+        {
+          "id": "oll-dot",
+          "order": 1,
+          "title": "Dot · Dấu chấm",
+          "say": "",
+          "hold": "Xoay mặt trên cho phần vàng giống hình.",
+          "sideColors": false,
+          "thumb": "2d-ll",
+          "focus": {
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ],
+            "topOnly": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "white-corners",
+            "middle-edges"
+          ],
+          "goal": {
+            "kind": "topOriented",
+            "pieces": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges"
+              ],
+              "topOnly": [
+                "yellow-edges",
+                "yellow-corners"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "oll-1",
+              "name": "OLL 1",
+              "alg": "R U2' R2' F R F' U2 R' F R F'"
+            },
+            {
+              "id": "oll-2",
+              "name": "OLL 2",
+              "alg": "R U' R2' D' r U r' D R2 U R'"
+            },
+            {
+              "id": "oll-3",
+              "name": "OLL 3",
+              "alg": "f R U R' U' f' U' F R U R' U' F'"
+            },
+            {
+              "id": "oll-4",
+              "name": "OLL 4",
+              "alg": "f R U R' U' f' U F R U R' U' F'"
+            },
+            {
+              "id": "oll-17",
+              "name": "OLL 17",
+              "alg": "R U R' U R' F R F' U2 R' F R F'"
+            },
+            {
+              "id": "oll-18",
+              "name": "OLL 18",
+              "alg": "R U2 R2 F R F' U2 M' U R U' r'"
+            },
+            {
+              "id": "oll-19",
+              "name": "OLL 19",
+              "alg": "S' R U R' S U' R' F R F'"
+            },
+            {
+              "id": "oll-20",
+              "name": "OLL 20",
+              "alg": "r' R U R U R' U' r R' M' U R U' r'"
+            }
+          ]
+        },
+        {
+          "id": "oll-ocll",
+          "order": 2,
+          "title": "Cross (OCLL) · Dấu cộng",
+          "say": "",
+          "hold": "Xoay mặt trên cho phần vàng giống hình.",
+          "sideColors": false,
+          "thumb": "2d-ll",
+          "focus": {
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ],
+            "topOnly": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "white-corners",
+            "middle-edges"
+          ],
+          "goal": {
+            "kind": "topOriented",
+            "pieces": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges"
+              ],
+              "topOnly": [
+                "yellow-edges",
+                "yellow-corners"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "oll-21",
+              "name": "OLL 21 (H)",
+              "alg": "R U R' U R U' R' U R U2 R'"
+            },
+            {
+              "id": "oll-22",
+              "name": "OLL 22 (Pi)",
+              "alg": "R U2' R2' U' R2 U' R2' U2' R"
+            },
+            {
+              "id": "oll-23",
+              "name": "OLL 23",
+              "alg": "R2' D' R U2 R' D R U2 R"
+            },
+            {
+              "id": "oll-24",
+              "name": "OLL 24",
+              "alg": "r U R' U' r' F R F'"
+            },
+            {
+              "id": "oll-25",
+              "name": "OLL 25",
+              "alg": "F R' F' r U R U' r'"
+            },
+            {
+              "id": "oll-26",
+              "name": "OLL 26 (Antisune)",
+              "alg": "R U2 R' U' R U' R'"
+            },
+            {
+              "id": "oll-27",
+              "name": "OLL 27 (Sune)",
+              "alg": "R U R' U R U2' R'"
+            }
+          ]
+        },
+        {
+          "id": "oll-corners",
+          "order": 3,
+          "title": "Corners oriented · Góc xong",
+          "say": "",
+          "hold": "Xoay mặt trên cho phần vàng giống hình.",
+          "sideColors": false,
+          "thumb": "2d-ll",
+          "focus": {
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ],
+            "topOnly": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "white-corners",
+            "middle-edges"
+          ],
+          "goal": {
+            "kind": "topOriented",
+            "pieces": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges"
+              ],
+              "topOnly": [
+                "yellow-edges",
+                "yellow-corners"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "oll-28",
+              "name": "OLL 28",
+              "alg": "r U R' U' r' R U R U' R'"
+            },
+            {
+              "id": "oll-57",
+              "name": "OLL 57",
+              "alg": "R U R' U' M' U R U' r'"
+            }
+          ]
+        },
+        {
+          "id": "oll-i",
+          "order": 4,
+          "title": "I-shape · Chữ I",
+          "say": "",
+          "hold": "Xoay mặt trên cho phần vàng giống hình.",
+          "sideColors": false,
+          "thumb": "2d-ll",
+          "focus": {
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ],
+            "topOnly": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "white-corners",
+            "middle-edges"
+          ],
+          "goal": {
+            "kind": "topOriented",
+            "pieces": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges"
+              ],
+              "topOnly": [
+                "yellow-edges",
+                "yellow-corners"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "oll-51",
+              "name": "OLL 51",
+              "alg": "F U R U' R' U R U' R' F'"
+            },
+            {
+              "id": "oll-52",
+              "name": "OLL 52",
+              "alg": "R U R' U R U' B U' B' R'"
+            },
+            {
+              "id": "oll-55",
+              "name": "OLL 55",
+              "alg": "R' F R U R U' R2' F' R2 U' R' U R U R'"
+            },
+            {
+              "id": "oll-56",
+              "name": "OLL 56",
+              "alg": "r U r' U R U' R' U R U' R' r U' r'"
+            }
+          ]
+        },
+        {
+          "id": "oll-lightning",
+          "order": 5,
+          "title": "Lightning · Tia chớp",
+          "say": "",
+          "hold": "Xoay mặt trên cho phần vàng giống hình.",
+          "sideColors": false,
+          "thumb": "2d-ll",
+          "focus": {
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ],
+            "topOnly": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "white-corners",
+            "middle-edges"
+          ],
+          "goal": {
+            "kind": "topOriented",
+            "pieces": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges"
+              ],
+              "topOnly": [
+                "yellow-edges",
+                "yellow-corners"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "oll-7",
+              "name": "OLL 7",
+              "alg": "r U R' U R U2 r'"
+            },
+            {
+              "id": "oll-8",
+              "name": "OLL 8",
+              "alg": "l' U' L U' L' U2 l"
+            },
+            {
+              "id": "oll-11",
+              "name": "OLL 11",
+              "alg": "r' R2 U R' U R U2' R' U M'"
+            },
+            {
+              "id": "oll-12",
+              "name": "OLL 12",
+              "alg": "r R2' U' R U' R' U2 R U' r' R"
+            },
+            {
+              "id": "oll-39",
+              "name": "OLL 39",
+              "alg": "L F' L' U' L U F U' L'"
+            },
+            {
+              "id": "oll-40",
+              "name": "OLL 40",
+              "alg": "R' F R U R' U' F' U R"
+            }
+          ]
+        },
+        {
+          "id": "oll-square",
+          "order": 6,
+          "title": "Square · Hình vuông",
+          "say": "",
+          "hold": "Xoay mặt trên cho phần vàng giống hình.",
+          "sideColors": false,
+          "thumb": "2d-ll",
+          "focus": {
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ],
+            "topOnly": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "white-corners",
+            "middle-edges"
+          ],
+          "goal": {
+            "kind": "topOriented",
+            "pieces": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges"
+              ],
+              "topOnly": [
+                "yellow-edges",
+                "yellow-corners"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "oll-5",
+              "name": "OLL 5",
+              "alg": "l' U2 L U L' U l"
+            },
+            {
+              "id": "oll-6",
+              "name": "OLL 6",
+              "alg": "r U2 R' U' R U' r'"
+            }
+          ]
+        },
+        {
+          "id": "oll-fish",
+          "order": 7,
+          "title": "Fish · Con cá",
+          "say": "",
+          "hold": "Xoay mặt trên cho phần vàng giống hình.",
+          "sideColors": false,
+          "thumb": "2d-ll",
+          "focus": {
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ],
+            "topOnly": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "white-corners",
+            "middle-edges"
+          ],
+          "goal": {
+            "kind": "topOriented",
+            "pieces": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges"
+              ],
+              "topOnly": [
+                "yellow-edges",
+                "yellow-corners"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "oll-9",
+              "name": "OLL 9",
+              "alg": "R U R' U' R' F R2 U R' U' F'"
+            },
+            {
+              "id": "oll-10",
+              "name": "OLL 10",
+              "alg": "R U R' U R' F R F' R U2' R'"
+            },
+            {
+              "id": "oll-35",
+              "name": "OLL 35",
+              "alg": "R U2' R2' F R F' R U2' R'"
+            },
+            {
+              "id": "oll-37",
+              "name": "OLL 37",
+              "alg": "F R' F' R U R U' R'"
+            }
+          ]
+        },
+        {
+          "id": "oll-w",
+          "order": 8,
+          "title": "W-shape · Chữ W",
+          "say": "",
+          "hold": "Xoay mặt trên cho phần vàng giống hình.",
+          "sideColors": false,
+          "thumb": "2d-ll",
+          "focus": {
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ],
+            "topOnly": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "white-corners",
+            "middle-edges"
+          ],
+          "goal": {
+            "kind": "topOriented",
+            "pieces": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges"
+              ],
+              "topOnly": [
+                "yellow-edges",
+                "yellow-corners"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "oll-36",
+              "name": "OLL 36",
+              "alg": "L' U' L U' L' U L U L F' L' F"
+            },
+            {
+              "id": "oll-38",
+              "name": "OLL 38",
+              "alg": "R U R' U R U' R' U' R' F R F'"
+            }
+          ]
+        },
+        {
+          "id": "oll-p",
+          "order": 9,
+          "title": "P-shape · Chữ P",
+          "say": "",
+          "hold": "Xoay mặt trên cho phần vàng giống hình.",
+          "sideColors": false,
+          "thumb": "2d-ll",
+          "focus": {
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ],
+            "topOnly": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "white-corners",
+            "middle-edges"
+          ],
+          "goal": {
+            "kind": "topOriented",
+            "pieces": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges"
+              ],
+              "topOnly": [
+                "yellow-edges",
+                "yellow-corners"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "oll-31",
+              "name": "OLL 31",
+              "alg": "R' U' F U R U' R' F' R"
+            },
+            {
+              "id": "oll-32",
+              "name": "OLL 32",
+              "alg": "S R U R' U' R' F R f'"
+            },
+            {
+              "id": "oll-43",
+              "name": "OLL 43",
+              "alg": "R' U' F' U F R"
+            },
+            {
+              "id": "oll-44",
+              "name": "OLL 44",
+              "alg": "F U R U' R' F'"
+            }
+          ]
+        },
+        {
+          "id": "oll-t",
+          "order": 10,
+          "title": "T-shape · Chữ T",
+          "say": "",
+          "hold": "Xoay mặt trên cho phần vàng giống hình.",
+          "sideColors": false,
+          "thumb": "2d-ll",
+          "focus": {
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ],
+            "topOnly": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "white-corners",
+            "middle-edges"
+          ],
+          "goal": {
+            "kind": "topOriented",
+            "pieces": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges"
+              ],
+              "topOnly": [
+                "yellow-edges",
+                "yellow-corners"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "oll-33",
+              "name": "OLL 33",
+              "alg": "R U R' U' R' F R F'"
+            },
+            {
+              "id": "oll-45",
+              "name": "OLL 45",
+              "alg": "F R U R' U' F'"
+            }
+          ]
+        },
+        {
+          "id": "oll-c",
+          "order": 11,
+          "title": "C-shape · Chữ C",
+          "say": "",
+          "hold": "Xoay mặt trên cho phần vàng giống hình.",
+          "sideColors": false,
+          "thumb": "2d-ll",
+          "focus": {
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ],
+            "topOnly": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "white-corners",
+            "middle-edges"
+          ],
+          "goal": {
+            "kind": "topOriented",
+            "pieces": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges"
+              ],
+              "topOnly": [
+                "yellow-edges",
+                "yellow-corners"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "oll-34",
+              "name": "OLL 34",
+              "alg": "R U R2' U' R' F R U R U' F'"
+            },
+            {
+              "id": "oll-46",
+              "name": "OLL 46",
+              "alg": "R' U' R' F R F' U R"
+            }
+          ]
+        },
+        {
+          "id": "oll-l",
+          "order": 12,
+          "title": "L-shape · Chữ L",
+          "say": "",
+          "hold": "Xoay mặt trên cho phần vàng giống hình.",
+          "sideColors": false,
+          "thumb": "2d-ll",
+          "focus": {
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ],
+            "topOnly": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "white-corners",
+            "middle-edges"
+          ],
+          "goal": {
+            "kind": "topOriented",
+            "pieces": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges"
+              ],
+              "topOnly": [
+                "yellow-edges",
+                "yellow-corners"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "oll-47",
+              "name": "OLL 47",
+              "alg": "F R' F' R U2 R U' R' U R U2' R'"
+            },
+            {
+              "id": "oll-48",
+              "name": "OLL 48",
+              "alg": "F R U R' U' R U R' U' F'"
+            },
+            {
+              "id": "oll-49",
+              "name": "OLL 49",
+              "alg": "r U' r2' U r2 U r2' U' r"
+            },
+            {
+              "id": "oll-50",
+              "name": "OLL 50",
+              "alg": "R' F R2 B' R2' F' R2 B R'"
+            },
+            {
+              "id": "oll-53",
+              "name": "OLL 53",
+              "alg": "l' U' L U' L' U L U' L' U2 l"
+            },
+            {
+              "id": "oll-54",
+              "name": "OLL 54",
+              "alg": "r U R' U R U' R' U R U2' r'"
+            }
+          ]
+        },
+        {
+          "id": "oll-awkward",
+          "order": 13,
+          "title": "Awkward · Lệch",
+          "say": "",
+          "hold": "Xoay mặt trên cho phần vàng giống hình.",
+          "sideColors": false,
+          "thumb": "2d-ll",
+          "focus": {
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ],
+            "topOnly": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "white-corners",
+            "middle-edges"
+          ],
+          "goal": {
+            "kind": "topOriented",
+            "pieces": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges"
+              ],
+              "topOnly": [
+                "yellow-edges",
+                "yellow-corners"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "oll-29",
+              "name": "OLL 29",
+              "alg": "R U R' U' R U' R' F' U' F R U R'"
+            },
+            {
+              "id": "oll-30",
+              "name": "OLL 30",
+              "alg": "F U R U2' R' U' R U2 R' U' F'"
+            },
+            {
+              "id": "oll-41",
+              "name": "OLL 41",
+              "alg": "R U R' U R U2 R' F R U R' U' F'"
+            },
+            {
+              "id": "oll-42",
+              "name": "OLL 42",
+              "alg": "R' U' R U' R' U2' R F R U R' U' F'"
+            }
+          ]
+        },
+        {
+          "id": "oll-knight",
+          "order": 14,
+          "title": "Knight move · Mã nhảy",
+          "say": "",
+          "hold": "Xoay mặt trên cho phần vàng giống hình.",
+          "sideColors": false,
+          "thumb": "2d-ll",
+          "focus": {
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ],
+            "topOnly": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "white-corners",
+            "middle-edges"
+          ],
+          "goal": {
+            "kind": "topOriented",
+            "pieces": [
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges"
+              ],
+              "topOnly": [
+                "yellow-edges",
+                "yellow-corners"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "oll-13",
+              "name": "OLL 13",
+              "alg": "F U R U2' R' U' R U R' F'"
+            },
+            {
+              "id": "oll-14",
+              "name": "OLL 14",
+              "alg": "R' F R U R' F' R F U' F'"
+            },
+            {
+              "id": "oll-15",
+              "name": "OLL 15",
+              "alg": "l' U' l L' U' L U l' U l"
+            },
+            {
+              "id": "oll-16",
+              "name": "OLL 16",
+              "alg": "r U r' R U R' U' r U' r'"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pll",
+      "order": 4,
       "title": "PLL",
       "subtitle": "Hàng 3",
       "say": "",

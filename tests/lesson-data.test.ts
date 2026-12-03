@@ -33,6 +33,7 @@ const EXPECTED_STEPS: Record<string, Record<string, string[]>> = {
   "3x3/cfop": {
     "layer-1": ["daisy", "white-cross"],
     f2l: ["f2l-white-up", "f2l-white-right", "f2l-white-front", "f2l-edge-slot", "f2l-corner-slot", "f2l-both-slot"],
+    oll: ["oll-dot", "oll-ocll", "oll-corners", "oll-i", "oll-lightning", "oll-square", "oll-fish", "oll-w", "oll-p", "oll-t", "oll-c", "oll-l", "oll-awkward", "oll-knight"],
     pll: ["pll-epll", "pll-corners-only", "pll-adjacent", "pll-g", "pll-diagonal"],
   },
   "2x2/basic": {

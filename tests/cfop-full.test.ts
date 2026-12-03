@@ -200,13 +200,80 @@ describe("PLL", () => {
     expect(new Set(classes).size).toBe(21);
     expect(classes).not.toContain(pllClass(reference));
   });
-  test("after F2L comes PLL", () => {
-    const last = layerOf("f2l")!.steps.at(-1)!;
-    expect(nextInCourse("3x3", "cfop", "f2l", last.id, last.cases.at(-1)!.id)).toEqual({
+  test("after OLL comes PLL", () => {
+    const last = layerOf("oll")!.steps.at(-1)!;
+    expect(nextInCourse("3x3", "cfop", "oll", last.id, last.cases.at(-1)!.id)).toEqual({
       kind: "step",
       layerId: "pll",
       stepId: "pll-epll",
       title: "Edges only (EPLL) · Chỉ đổi cạnh",
+    });
+  });
+});
+
+describe("OLL", () => {
+  const STEPS: [string, string, number[]][] = [
+    ["oll-dot", "Dot · Dấu chấm", [1, 2, 3, 4, 17, 18, 19, 20]],
+    ["oll-ocll", "Cross (OCLL) · Dấu cộng", [21, 22, 23, 24, 25, 26, 27]],
+    ["oll-corners", "Corners oriented · Góc xong", [28, 57]],
+    ["oll-i", "I-shape · Chữ I", [51, 52, 55, 56]],
+    ["oll-lightning", "Lightning · Tia chớp", [7, 8, 11, 12, 39, 40]],
+    ["oll-square", "Square · Hình vuông", [5, 6]],
+    ["oll-fish", "Fish · Con cá", [9, 10, 35, 37]],
+    ["oll-w", "W-shape · Chữ W", [36, 38]],
+    ["oll-p", "P-shape · Chữ P", [31, 32, 43, 44]],
+    ["oll-t", "T-shape · Chữ T", [33, 45]],
+    ["oll-c", "C-shape · Chữ C", [34, 46]],
+    ["oll-l", "L-shape · Chữ L", [47, 48, 49, 50, 53, 54]],
+    ["oll-awkward", "Awkward · Lệch", [29, 30, 41, 42]],
+    ["oll-knight", "Knight move · Mã nhảy", [13, 14, 15, 16]],
+  ];
+  const NICK: Record<number, string> = { 21: "H", 22: "Pi", 26: "Antisune", 27: "Sune" };
+  /** Top slots whose piece has its yellow sticker facing up. */
+  const upSlots = (p: KPattern, orbit: "EDGES" | "CORNERS") => [0, 1, 2, 3].filter((s) => p.patternData[orbit].orientation[s] === 0);
+  const ollClass = (p: KPattern) =>
+    AUFS.map((a) => {
+      const q = a ? p.applyAlg(a) : p;
+      return q.patternData.CORNERS.orientation.slice(0, 4).join("") + q.patternData.EDGES.orientation.slice(0, 4).join("");
+    }).sort()[0];
+
+  test("the layer, its steps and cases; course order Cross, F2L, OLL, PLL", () => {
+    const oll = layerOf("oll")!;
+    expect([oll.title, oll.subtitle]).toEqual(["OLL", "Mặt vàng"]);
+    expect(oll.steps.map((s) => [s.id, s.title, s.cases.map((c) => Number(c.id.replace(/^oll-/, "")))])).toEqual(STEPS);
+    expect(cfop.layers.map((l) => [l.id, l.order])).toEqual([["layer-1", 1], ["f2l", 2], ["oll", 3], ["pll", 4]]);
+  });
+  test("names are OLL numbers (with the well-known nicknames); every step shares the hold", () => {
+    for (const [s, c] of casesOf("oll")) {
+      const n = Number(c.id.replace(/^oll-/, ""));
+      expect(c.name).toBe(NICK[n] ? `OLL ${n} (${NICK[n]})` : `OLL ${n}`);
+      expect([s.hold, c.hold, s.thumb, s.sideColors]).toEqual(["Xoay mặt trên cho phần vàng giống hình.", "Xoay mặt trên cho phần vàng giống hình.", "2d-ll", false]);
+    }
+  });
+  test.each(casesOf("oll").map(([s, c]) => [c.id, s, c] as const))("%s: centres home, top not all yellow, right group", async (_id, s: Step, c) => {
+    const p = await applyFromStart(caseSetup(c));
+    expect(centresHome(p)).toBe(true);
+    expect(await meets(p, s.goal)).toBe(false);
+    const e = upSlots(p, "EDGES");
+    const corners = upSlots(p, "CORNERS").length;
+    if (s.id === "oll-dot") expect(e).toEqual([]);
+    else if (s.id === "oll-ocll") expect([e.length, corners === 4]).toEqual([4, false]);
+    else if (s.id === "oll-corners") expect([corners, e.length === 4]).toEqual([4, false]);
+    else if (s.id === "oll-i") expect([e.length, (e[1] - e[0]) % 4]).toEqual([2, 2]);
+    else expect(e).toHaveLength(2);
+  });
+  test("57 distinct cases", async () => {
+    const classes = await Promise.all(casesOf("oll").map(async ([, c]) => ollClass(await applyFromStart(caseSetup(c)))));
+    expect(classes).toHaveLength(57);
+    expect(new Set(classes).size).toBe(57);
+  });
+  test("after F2L comes OLL", () => {
+    const last = layerOf("f2l")!.steps.at(-1)!;
+    expect(nextInCourse("3x3", "cfop", "f2l", last.id, last.cases.at(-1)!.id)).toEqual({
+      kind: "step",
+      layerId: "oll",
+      stepId: "oll-dot",
+      title: "Dot · Dấu chấm",
     });
   });
 });
