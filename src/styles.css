@@ -235,3 +235,16 @@ button.intro-thumb { background: var(--bg, transparent); box-shadow: var(--shado
 .intro-dot { width: 44px; height: 44px; padding: 0; background: none; display: grid; place-items: center; }
 .intro-dot::after { content: ""; width: 16px; height: 16px; border-radius: 50%; background: var(--line); }
 .intro-dot.on::after { background: var(--accent); }
+
+/* Step bar: the course's layers, then the steps of one layer; each row scrolls sideways on its own. */
+.step-bar { display: grid; gap: 6px; padding: 4px 16px 8px; max-width: 100%; }
+.step-bar-layers, .step-bar-steps {
+  display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.step-bar-layers::-webkit-scrollbar, .step-bar-steps::-webkit-scrollbar { display: none; }
+.step-bar button {
+  flex: none; min-height: 44px; padding: 0 16px; border-radius: 999px; white-space: nowrap;
+  background: var(--card); box-shadow: var(--shadow); font-size: 17px; font-weight: 800; color: var(--muted);
+}
+.step-bar-steps button { font-size: 16px; font-weight: 700; }
+.step-bar button.on { background: var(--accent); color: var(--accent-ink); }

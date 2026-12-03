@@ -1,5 +1,6 @@
 import { el, header, rightSide, findChild, type Cleanup, type Deps } from "../ui";
 import { courseField } from "../router";
+import { stepBar } from "./step-bar";
 import type { CubeKind, Method } from "../cube/kind";
 import { youSay } from "../address";
 import { findStep, findCase, caseSetup, caseKey } from "../data/lesson";
@@ -76,6 +77,7 @@ export function renderCase(
 
   root.replaceChildren(
     header(c.name, () => deps.navigate({ name: "cases", childId, layerId, stepId, ...on }), rightSide(deps, childId)),
+    stepBar(deps, childId, cube, method, layerId, stepId),
     el(
       "main",
       { class: "page case-page" },

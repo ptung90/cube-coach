@@ -1,5 +1,6 @@
 import { el, header, stars, rightSide, type Deps } from "../ui";
 import { courseField } from "../router";
+import { stepBar } from "./step-bar";
 import type { CubeKind, Method } from "../cube/kind";
 import { findLayer, caseKeysOfStep } from "../data/lesson";
 import { createThumb } from "../cube/thumb";
@@ -28,6 +29,7 @@ export function renderSteps(
   });
   root.replaceChildren(
     header(`${layer.title} · ${layer.subtitle}`, () => deps.navigate({ name: "layers", childId, ...on }), rightSide(deps, childId)),
+    stepBar(deps, childId, cube, method, layerId),
     el("main", { class: "page" }, el("div", { class: "cards" }, ...cards)),
   );
   deps.speech.speak(layerIntro(layer));

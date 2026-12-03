@@ -1,5 +1,6 @@
 import { el, header, rightSide, findChild, type Deps } from "../ui";
 import { courseField } from "../router";
+import { stepBar } from "./step-bar";
 import type { CubeKind, Method } from "../cube/kind";
 import { findLayer, findStep, caseSetup, caseKey } from "../data/lesson";
 import { createThumb } from "../cube/thumb";
@@ -49,6 +50,7 @@ export function renderCases(
   );
   root.replaceChildren(
     header(`${step.order}. ${step.title}`, back, rightSide(deps, childId)),
+    stepBar(deps, childId, cube, method, layerId, stepId),
     el(
       "main",
       { class: "page" },
