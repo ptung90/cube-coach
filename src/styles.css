@@ -144,7 +144,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 /* no Vietnamese voice: hide speakers, larger instructions */
 .no-voice .speak { display: none; }
 /* CFOP đủ has no voice: no speakers, no sound toggle */
-#app.silent .speak { visibility: hidden; }
+#app.silent .speak { display: none; }
 /* the header toggle leaves the layout so the title gets its room */
 #app.silent .sound-toggle { display: none; }
 .no-voice .hold { font-size: 32px; }
@@ -241,9 +241,12 @@ button.intro-thumb { background: var(--bg, transparent); box-shadow: var(--shado
 .intro-dot.on::after { background: var(--accent); }
 
 /* Step bar: the course's layers, then the steps of one layer; each row scrolls sideways on its own. */
-.step-bar { display: grid; gap: 6px; padding: 4px 16px 8px; max-width: 100%; }
+/* Same width as the page below it, so the chips line up with the cube on wide screens. */
+.step-bar { display: grid; gap: 2px; padding: 4px 16px 4px; max-width: 980px; margin: 0 auto; }
+/* The rows scroll sideways, which also clips them top and bottom: room for the chips' 4px shadow. */
 .step-bar-layers, .step-bar-steps {
   display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
 }
 .step-bar-layers::-webkit-scrollbar, .step-bar-steps::-webkit-scrollbar { display: none; }
 .step-bar button {
