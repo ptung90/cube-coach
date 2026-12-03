@@ -9,7 +9,7 @@ The parent wants to practise full CFOP themself, next to "Cơ bản" and "CFOP d
 ## Goals
 
 - **A third 3×3 method, "CFOP đủ"** (`Method = "cfop"`), with four layers:
-  - Dấu thập (shared with Cơ bản).
+  - Cross · Dấu thập (shared with Cơ bản).
   - F2L: 41 cases.
   - PLL: 21 cases.
   - OLL: 57 cases.
@@ -73,22 +73,29 @@ The parent wants to practise full CFOP themself, next to "Cơ bản" and "CFOP d
 
 ### Lesson content
 
-**Layer "Dấu thập".**
-- Reuses the beginner `layer-1` id with only its `daisy` and `white-cross` steps (the same step objects). So ⭐ on those steps is shared with Cơ bản.
+**Naming rule (the parent's choice).**
+- Every name uses the international standard term. The Vietnamese is a note beside it, written `<standard> · <Vietnamese>`, for example "Lightning · Tia chớp".
+- This covers layer titles, step (group) titles and case names in CFOP đủ.
+- Hold sentences and move labels stay in Vietnamese: they are instructions, not names.
+- Cơ bản and CFOP dễ keep their Vietnamese names for the child.
+
+**Layer `layer-1`, "Cross · Dấu thập".**
+- Reuses the beginner `layer-1` id with only its `daisy` and `white-cross` steps, with the same ids and content. So ⭐ on those steps is shared with Cơ bản.
+- In CFOP đủ only, the layer and step titles follow the naming rule: "Daisy · Bông hoa" and "Cross · Dấu cộng trắng". This uses a copy of the steps with new titles, as phase 1 did with `undim`. The ids are unchanged.
 - The beginner "Góc trắng" step is not part of CFOP: F2L places the white corners.
 
 **Layer `f2l`, "F2L · Ghép cặp".**
 - Every formula inserts the pair into the **front-right slot**, and keeps the cross and the other three slots solved.
-- Steps, grouped by where the pair's two pieces are (the top layer may be turned freely):
+- **Steps,** grouped by where the pair's two pieces are (the top layer may be turned freely):
 
   | Step | Corner | Edge | Cases |
   |---|---|---|---|
-  | 1 | top, white facing up | top | 8 |
-  | 2 | top, white facing right | top | 8 |
-  | 3 | top, white facing front | top | 8 |
-  | 4 | top | in the slot | 6 |
-  | 5 | in the slot | top | 6 |
-  | 6 | in the slot | in the slot, wrong | 5 |
+  | White up · Trắng nhìn lên | top, white facing up | top | 8 |
+  | White right · Trắng nhìn phải | top, white facing right | top | 8 |
+  | White front · Trắng nhìn trước | top, white facing front | top | 8 |
+  | Edge in slot · Cạnh trong khe | top | in the slot | 6 |
+  | Corner in slot · Góc trong khe | in the slot | top | 6 |
+  | Both in slot · Cả hai trong khe | in the slot | in the slot, wrong | 5 |
 
   Total 41.
 - Step hold text: "Quay cả khối cho khe cần làm về phía trước bên phải, rồi xoay mặt trên cho giống hình."
@@ -98,48 +105,58 @@ The parent wants to practise full CFOP themself, next to "Cơ bản" and "CFOP d
   - The only coloured pieces on top are therefore the pair.
 - **Goal:** the cross and all four slots solved.
 
-**Layer `pll`, "PLL".**
-- Steps:
-  1. Chỉ đổi cạnh: Ua, Ub, H, Z.
-  2. Chỉ đổi góc: Aa, Ab, E.
-  3. Hai góc kề, có dải: T, F, Ja, Jb, Ra, Rb.
-  4. Chữ G: Ga, Gb, Gc, Gd.
-  5. Hai góc chéo: V, Y, Na, Nb.
+**Layer `pll`, "PLL · Hàng 3".**
+- **Steps:**
+
+  | Step | Cases |
+  |---|---|
+  | Edges only (EPLL) · Chỉ đổi cạnh | Ua, Ub, H, Z |
+  | Corners only · Chỉ đổi góc | Aa, Ab, E |
+  | Adjacent swap · Hai góc kề | T, F, Ja, Jb, Ra, Rb |
+  | G perms · Nhóm G | Ga, Gb, Gc, Gd |
+  | Diagonal swap · Hai góc chéo | V, Y, Na, Nb |
 
   Total 21.
 - 2D last-layer pictures (`thumb: "2d-ll"`), all sides coloured.
 - Step hold text: "Xoay mặt trên cho các dải màu giống hình. Màu trên khối có thể khác hình, chỉ cần chỗ nào giống màu nhau thì khớp."
 - **Goal:** the whole cube solved; a final top turn is allowed.
 
-**Layer `oll`, "OLL".**
-- Steps, using the standard shape groups and numbers:
+**Layer `oll`, "OLL · Mặt vàng".**
+- **Steps,** using the standard shape groups and numbers:
 
   | Step | Cases |
   |---|---|
-  | Dấu chấm | 1 2 3 4 17 18 19 20 |
-  | Dấu cộng | 21–27 |
-  | Góc xong | 28 57 |
-  | Chữ I | 51 52 55 56 |
-  | Tia chớp | 7 8 11 12 39 40 |
-  | Hình vuông | 5 6 |
-  | Con cá | 9 10 35 37 |
-  | Chữ W | 36 38 |
-  | Chữ P | 31 32 43 44 |
-  | Chữ T | 33 45 |
-  | Chữ C | 34 46 |
-  | Chữ L lớn | 47 48 49 50 53 54 |
-  | Lệch | 29 30 41 42 |
-  | Mã nhảy | 13 14 15 16 |
+  | Dot · Dấu chấm | 1 2 3 4 17 18 19 20 |
+  | Cross (OCLL) · Dấu cộng | 21–27 |
+  | Corners oriented · Góc xong | 28 57 |
+  | I-shape · Chữ I | 51 52 55 56 |
+  | Lightning · Tia chớp | 7 8 11 12 39 40 |
+  | Square · Hình vuông | 5 6 |
+  | Fish · Con cá | 9 10 35 37 |
+  | W-shape · Chữ W | 36 38 |
+  | P-shape · Chữ P | 31 32 43 44 |
+  | T-shape · Chữ T | 33 45 |
+  | C-shape · Chữ C | 34 46 |
+  | L-shape · Chữ L | 47 48 49 50 53 54 |
+  | Awkward · Lệch | 29 30 41 42 |
+  | Knight move · Mã nhảy | 13 14 15 16 |
 
   Total 57.
 - 2D last-layer pictures. Yellow in colour; the side colours are not needed for OLL and are grey.
 - Step hold text: "Xoay mặt trên cho phần vàng giống hình."
 - **Goal:** the top all yellow, and the first two layers kept.
-- **Order on the layers screen: Dấu thập, F2L, OLL, PLL** (solving order). Building order is different: F2L, then PLL, then OLL.
+- **Order on the layers screen: Cross, F2L, OLL, PLL** (solving order). Building order is different: F2L, then PLL, then OLL.
 
 **Case names.**
-- The standard name, plus the number for OLL: "OLL 27", "PLL T", "F2L 5".
-- F2L numbering is this app's own, 1–41 in step order.
+- **Standard names:**
+  - "T-perm", "Ua-perm", "Ga-perm".
+  - "OLL 27".
+  - "F2L 5".
+- Well-known nicknames are added in brackets: "OLL 27 (Sune)", "OLL 26 (Antisune)", "OLL 21 (H)", "OLL 22 (Pi)".
+- **No Vietnamese note on a case.** The step title already carries one, and a note per case would crowd the tiles.
+- **Numbering:**
+  - OLL and PLL use the standard numbers and names.
+  - F2L uses the common 1–41 numbering (SpeedSolving wiki / J Perm). The plan pins each case's number, and the steps above list their cases by those numbers.
 
 **One formula per case.**
 - A widely taught, finger-friendly formula from the standard sets.
@@ -183,9 +200,9 @@ The parent wants to practise full CFOP themself, next to "Cơ bản" and "CFOP d
 Shown under the header on the steps, cases and case screens, in all three 3×3 methods and on the 2×2:
 
 ```
-‹  OLL · Chữ L                                  🐯
-[Dấu thập] [F2L] [●OLL] [PLL]
- Dấu chấm · Dấu cộng · … · Chữ L ● · …        → (scrolls sideways)
+‹  L-shape · Chữ L                              🐯
+[Cross] [F2L] [●OLL] [PLL]
+ Dot · Cross · Corners oriented · … · L-shape ● · …   → (scrolls sideways)
 ```
 
 - **Top row: the layers** of the current course. The current layer is highlighted.
@@ -195,6 +212,7 @@ Shown under the header on the steps, cases and case screens, in all three 3×3 m
   - Tapping a step opens its cases screen.
   - A layer with one step still shows that one step.
 - **Size:** touch targets at least 44px tall, the same visual language as the method switch, and together no taller than about 110px so the case player keeps its room.
+- **Chip text:** in CFOP đủ the chips show only the standard term ("Lightning"), to keep the rows short. The header and the step cards show the full "Lightning · Tia chớp". In the other methods the chips show the existing Vietnamese titles.
 - The `‹` back button keeps going up one level, as today.
 - **"Bước tiếp" on the case screen,** once the formula has been played to the end:
   - **CFOP đủ:** the "Tiếp" button goes to the next case in the step. After the last case of a step it becomes "Bước tiếp: <next step title> ›". After the last step of a layer it names the next layer's first step. After the last step of the last layer it is not shown.
@@ -204,7 +222,7 @@ Shown under the header on the steps, cases and case screens, in all three 3×3 m
 ### ⭐ and progress
 
 - New layer ids (`f2l`, `oll`, `pll`) give CFOP đủ its own ⭐, separate from CFOP dễ (`oll2`, `pll2`).
-- The Dấu thập steps share ⭐ with Cơ bản.
+- The Cross layer's steps (`daisy`, `white-cross`) share ⭐ with Cơ bản.
 - The key format is unchanged.
 
 ## Tests (beyond what exists)
@@ -242,7 +260,7 @@ Shown under the header on the steps, cases and case screens, in all three 3×3 m
 1. **Batch 1:**
    - Method `cfop`, the three-button switch and the new moves.
    - The step bar for all methods, and "Bước tiếp".
-   - The Dấu thập and F2L layers.
+   - The Cross and F2L layers.
    - Deploy.
 2. **Batch 2:** the PLL layer. Deploy.
 3. **Batch 3:** the OLL layer. Deploy.
@@ -253,7 +271,7 @@ Until a batch lands, its layer is simply absent from CFOP đủ.
 
 - **Which tests do the work.** Because a setup is the inverse of its formula, "reaches the goal" and "keeps earlier layers" hold by construction. The completeness and centres tests are the real checks of the formulas.
 - **No leading y in F2L.** F2L formulas are chosen without a leading rotation, so every insertion goes into the front-right slot. The completeness test catches mistakes.
-- **All of CFOP đủ is silent,** including the shared Dấu thập pages and the "Làm quen" cards when opened from CFOP đủ.
+- **All of CFOP đủ is silent,** including the shared Cross pages and the "Làm quen" cards when opened from CFOP đủ.
 - **Ids are permanent.** Step and case ids chosen in batch 1–3 become ⭐ keys and must not change later. Use `oll-<group>` / `oll-<n>`, `pll-<group>` / `pll-<name>`, `f2l-<group>` / `f2l-<n>`.
 - **Code points to update:**
   - The router must match `/cfop2` before `/cfop`.
