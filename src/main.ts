@@ -10,6 +10,7 @@ import { renderCases } from "./screens/cases";
 import { renderCase } from "./screens/case";
 import { renderDebug } from "./screens/debug";
 import { renderIntro } from "./screens/intro";
+import { courseDeps, applyCourseUi } from "./silent";
 
 const root = document.getElementById("app")!;
 const store = defaultStore();
@@ -40,14 +41,17 @@ function render() {
   if (toHash(r) !== toHash(asked) && location.hash !== "") {
     history.replaceState(null, "", toHash(r));
   }
+  const method = r.name === "children" || r.name === "debug" ? "basic" : methodOf(r);
+  applyCourseUi(root, method);
+  const d = courseDeps(deps, method);
   switch (r.name) {
     case "children": return renderChildren(root, deps);
     case "debug": return renderDebug(root, deps);
-    case "layers": return renderLayers(root, deps, r.childId, cubeOf(r), methodOf(r));
-    case "intro": cleanup = renderIntro(root, deps, r.childId, r.card, cubeOf(r), methodOf(r)); return;
-    case "steps": return renderSteps(root, deps, r.childId, r.layerId, cubeOf(r), methodOf(r));
-    case "cases": return renderCases(root, deps, r.childId, r.layerId, r.stepId, cubeOf(r), methodOf(r));
-    case "case": cleanup = renderCase(root, deps, r.childId, r.layerId, r.stepId, r.caseId, cubeOf(r), methodOf(r)); return;
+    case "layers": return renderLayers(root, d, r.childId, cubeOf(r), methodOf(r));
+    case "intro": cleanup = renderIntro(root, d, r.childId, r.card, cubeOf(r), methodOf(r)); return;
+    case "steps": return renderSteps(root, d, r.childId, r.layerId, cubeOf(r), methodOf(r));
+    case "cases": return renderCases(root, d, r.childId, r.layerId, r.stepId, cubeOf(r), methodOf(r));
+    case "case": cleanup = renderCase(root, d, r.childId, r.layerId, r.stepId, r.caseId, cubeOf(r), methodOf(r)); return;
   }
 }
 
