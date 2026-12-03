@@ -51,10 +51,14 @@ export function stepBar(
   }
   show(layers.find((l) => l.id === layerId) ?? layers[0]);
 
-  // Once on the page, bring the current step into view (the row scrolls sideways).
+  // Once on the page, centre the current step in its row. Only the row scrolls:
+  // scrollIntoView would also scroll the page and tuck the bar under the sticky header.
   setTimeout(() => {
     const current = stepRow.querySelector<HTMLElement>(".on");
-    current?.scrollIntoView?.({ inline: "center", block: "nearest" });
+    if (!current) return;
+    const row = stepRow.getBoundingClientRect();
+    const chip = current.getBoundingClientRect();
+    stepRow.scrollLeft = chip.left - row.left + stepRow.scrollLeft + chip.width / 2 - stepRow.clientWidth / 2;
   }, 0);
 
   return el("nav", { class: "step-bar", ariaLabel: "Các bước" }, layerRow, stepRow);

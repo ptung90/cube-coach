@@ -75,16 +75,29 @@ test("a step chip opens that step's cases in the same course", () => {
   expect(routes).toEqual([{ name: "cases", childId: child.id, layerId: "oll2", stepId: "oll-cross", method: "cfop2" }]);
 });
 
-test("the current step is scrolled into view", () => {
+test("the current step is centred in its row without scrolling the page", () => {
   const { deps, child } = makeDeps();
   const spy = vi.fn();
   Element.prototype.scrollIntoView = spy;
-  const root = document.createElement("div");
-  document.body.replaceChildren(root);
-  renderCases(root, deps, child.id, "layer-3", "yellow-edges");
-  vi.runAllTimers();
-  expect(spy).toHaveBeenCalled();
-  expect(spy.mock.contexts[0]).toBe(root.querySelector(".step-bar-steps .on"));
+  const rect = Element.prototype.getBoundingClientRect;
+  const width = Object.getOwnPropertyDescriptor(Element.prototype, "clientWidth")!;
+  Element.prototype.getBoundingClientRect = function (this: Element) {
+    const box = this.classList.contains("step-bar-steps") ? { left: 10, width: 300 } : this.classList.contains("on") ? { left: 500, width: 100 } : { left: 0, width: 0 };
+    return { ...box, right: box.left + box.width, top: 0, bottom: 0, height: 0, x: box.left, y: 0, toJSON: () => box } as DOMRect;
+  };
+  Object.defineProperty(Element.prototype, "clientWidth", { configurable: true, get(this: Element) { return this.classList.contains("step-bar-steps") ? 300 : 0; } });
+  try {
+    const root = document.createElement("div");
+    document.body.replaceChildren(root);
+    renderCases(root, deps, child.id, "layer-3", "yellow-edges");
+    vi.runAllTimers();
+    expect(spy).not.toHaveBeenCalled();
+    // chip centre (500 - 10 + 50) minus half the row (150)
+    expect(root.querySelector<HTMLElement>(".step-bar-steps")!.scrollLeft).toBe(390);
+  } finally {
+    Element.prototype.getBoundingClientRect = rect;
+    Object.defineProperty(Element.prototype, "clientWidth", width);
+  }
 });
 
 const COURSES: [CubeKind, Method][] = [["3x3", "basic"], ["3x3", "cfop2"], ["3x3", "cfop"], ["2x2", "basic"]];
@@ -134,5 +147,16 @@ describe("the case screen's next button", () => {
     const daisy = getLesson("3x3", "cfop").layers[0].steps[0];
     const { btn } = doneCase("cfop", "layer-1", "daisy", daisy.cases[0].id);
     expect(btn?.textContent).toBe(`Tiếp: ${daisy.cases[1].name} ›`);
+  });
+  test("CFOP đủ: the next button heads the side column, so it is in view without scrolling", () => {
+    const daisy = getLesson("3x3", "cfop").layers[0].steps[0];
+    const { root } = doneCase("cfop", "layer-1", "daisy", daisy.cases[0].id);
+    expect(root.querySelector(".case-side")!.firstElementChild!.classList.contains("next-case")).toBe(true);
+  });
+  test("Cơ bản: the next button stays under the controls", () => {
+    const step = findStep("layer-2", "middle-edges")!;
+    const c = step.cases.find((x) => x.next)!;
+    const { btn } = doneCase("basic", "layer-2", "middle-edges", c.id);
+    expect(btn!.previousElementSibling!.classList.contains("controls")).toBe(true);
   });
 });

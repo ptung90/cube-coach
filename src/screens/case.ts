@@ -91,13 +91,15 @@ export function renderCase(
       el(
         "div",
         { class: "case-side" },
+        // CFOP đủ drills case after case: its next button heads the column so it is in view without scrolling.
+        method === "cfop" ? nextCaseBtn : null,
         holdLine,
         step.sideColors ? el("p", { class: "hint side-colors" }, you(stepSideNote(step, cube))) : null,
         c.note ? el("p", { class: "hint note" }, c.note) : null,
         now,
         strip,
         el("div", { class: "controls" }, prevBtn, nextBtn, playBtn, resetBtn),
-        nextCaseBtn,
+        method === "cfop" ? null : nextCaseBtn,
         starBtn,
       ),
     ),
