@@ -1,3 +1,476 @@
 {
-  "layers": []
+  "layers": [
+    {
+      "id": "f2l",
+      "order": 2,
+      "title": "F2L",
+      "subtitle": "Ghép cặp",
+      "say": "",
+      "steps": [
+        {
+          "id": "f2l-white-up",
+          "order": 1,
+          "title": "White up · Trắng nhìn lên",
+          "say": "",
+          "sideColors": false,
+          "hold": "Quay cả khối cho khe cần làm về phía trước bên phải, rồi xoay mặt trên cho giống hình.",
+          "focus": {
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "W-G-R",
+            "W-B-R",
+            "W-B-O",
+            "G-R",
+            "B-R",
+            "B-O"
+          ],
+          "goal": {
+            "kind": "solved",
+            "pieces": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ]
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "f2l-17",
+              "name": "F2L 17",
+              "alg": "R U2 R' U' R U R'"
+            },
+            {
+              "id": "f2l-18",
+              "name": "F2L 18",
+              "alg": "R U R' U' R U R' U' F R' F' R"
+            },
+            {
+              "id": "f2l-19",
+              "name": "F2L 19",
+              "alg": "U R U2 R' U R U' R'"
+            },
+            {
+              "id": "f2l-20",
+              "name": "F2L 20",
+              "alg": "U' R U' R2' F R F' R U' R'"
+            },
+            {
+              "id": "f2l-21",
+              "name": "F2L 21",
+              "alg": "R U' R' U2 R U R'"
+            },
+            {
+              "id": "f2l-22",
+              "name": "F2L 22",
+              "alg": "r U' r' U2 r U r'"
+            },
+            {
+              "id": "f2l-23",
+              "name": "F2L 23",
+              "alg": "U2 R2 U2 R' U' R U' R2"
+            },
+            {
+              "id": "f2l-24",
+              "name": "F2L 24",
+              "alg": "U' R U R2' F R F' R U' R'"
+            }
+          ]
+        },
+        {
+          "id": "f2l-white-right",
+          "order": 2,
+          "title": "White right · Trắng nhìn phải",
+          "say": "",
+          "sideColors": false,
+          "hold": "Quay cả khối cho khe cần làm về phía trước bên phải, rồi xoay mặt trên cho giống hình.",
+          "focus": {
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "W-G-R",
+            "W-B-R",
+            "W-B-O",
+            "G-R",
+            "B-R",
+            "B-O"
+          ],
+          "goal": {
+            "kind": "solved",
+            "pieces": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ]
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "f2l-2",
+              "name": "F2L 2",
+              "alg": "U' F' U F"
+            },
+            {
+              "id": "f2l-4",
+              "name": "F2L 4",
+              "alg": "R U R'"
+            },
+            {
+              "id": "f2l-6",
+              "name": "F2L 6",
+              "alg": "U' r U' R' U R U r'"
+            },
+            {
+              "id": "f2l-8",
+              "name": "F2L 8",
+              "alg": "r' U2 R2 U R2 U r"
+            },
+            {
+              "id": "f2l-10",
+              "name": "F2L 10",
+              "alg": "U' R U R' U R U R'"
+            },
+            {
+              "id": "f2l-12",
+              "name": "F2L 12",
+              "alg": "R U' R' U R U' R' U2 R U' R'"
+            },
+            {
+              "id": "f2l-14",
+              "name": "F2L 14",
+              "alg": "U' R U' R' U R U R'"
+            },
+            {
+              "id": "f2l-16",
+              "name": "F2L 16",
+              "alg": "R U' R' U2 F' U' F"
+            }
+          ]
+        },
+        {
+          "id": "f2l-white-front",
+          "order": 3,
+          "title": "White front · Trắng nhìn trước",
+          "say": "",
+          "sideColors": false,
+          "hold": "Quay cả khối cho khe cần làm về phía trước bên phải, rồi xoay mặt trên cho giống hình.",
+          "focus": {
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "W-G-R",
+            "W-B-R",
+            "W-B-O",
+            "G-R",
+            "B-R",
+            "B-O"
+          ],
+          "goal": {
+            "kind": "solved",
+            "pieces": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ]
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "f2l-1",
+              "name": "F2L 1",
+              "alg": "U R U' R'"
+            },
+            {
+              "id": "f2l-3",
+              "name": "F2L 3",
+              "alg": "F' U' F"
+            },
+            {
+              "id": "f2l-5",
+              "name": "F2L 5",
+              "alg": "U' R U R' U2 R U' R'"
+            },
+            {
+              "id": "f2l-7",
+              "name": "F2L 7",
+              "alg": "U' R U2' R' U2 R U' R'"
+            },
+            {
+              "id": "f2l-9",
+              "name": "F2L 9",
+              "alg": "U' R U' R' U F' U' F"
+            },
+            {
+              "id": "f2l-11",
+              "name": "F2L 11",
+              "alg": "U' R U2' R' U F' U' F"
+            },
+            {
+              "id": "f2l-13",
+              "name": "F2L 13",
+              "alg": "R U' R' U R' F R F' R U' R'"
+            },
+            {
+              "id": "f2l-15",
+              "name": "F2L 15",
+              "alg": "R' D' R U' R' D R U R U' R'"
+            }
+          ]
+        },
+        {
+          "id": "f2l-edge-slot",
+          "order": 4,
+          "title": "Edge in slot · Cạnh trong khe",
+          "say": "",
+          "sideColors": false,
+          "hold": "Quay cả khối cho khe cần làm về phía trước bên phải, rồi xoay mặt trên cho giống hình.",
+          "focus": {
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "W-G-R",
+            "W-B-R",
+            "W-B-O",
+            "G-R",
+            "B-R",
+            "B-O"
+          ],
+          "goal": {
+            "kind": "solved",
+            "pieces": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ]
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "f2l-31",
+              "name": "F2L 31",
+              "alg": "R U' R' U F' U F"
+            },
+            {
+              "id": "f2l-32",
+              "name": "F2L 32",
+              "alg": "U' R U R' U' R U R' U R U' R'"
+            },
+            {
+              "id": "f2l-33",
+              "name": "F2L 33",
+              "alg": "U' R U' R' U2' R U' R'"
+            },
+            {
+              "id": "f2l-34",
+              "name": "F2L 34",
+              "alg": "U F' U F U2 F' U F"
+            },
+            {
+              "id": "f2l-35",
+              "name": "F2L 35",
+              "alg": "U' R U R' U F' U' F"
+            },
+            {
+              "id": "f2l-36",
+              "name": "F2L 36",
+              "alg": "U F' U' F U' R U R'"
+            }
+          ]
+        },
+        {
+          "id": "f2l-corner-slot",
+          "order": 5,
+          "title": "Corner in slot · Góc trong khe",
+          "say": "",
+          "sideColors": false,
+          "hold": "Quay cả khối cho khe cần làm về phía trước bên phải, rồi xoay mặt trên cho giống hình.",
+          "focus": {
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "W-G-R",
+            "W-B-R",
+            "W-B-O",
+            "G-R",
+            "B-R",
+            "B-O"
+          ],
+          "goal": {
+            "kind": "solved",
+            "pieces": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ]
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "f2l-25",
+              "name": "F2L 25",
+              "alg": "U' R' F R F' R U R'"
+            },
+            {
+              "id": "f2l-26",
+              "name": "F2L 26",
+              "alg": "U R U' R' U' F' U F"
+            },
+            {
+              "id": "f2l-27",
+              "name": "F2L 27",
+              "alg": "R U' R' U R U' R'"
+            },
+            {
+              "id": "f2l-28",
+              "name": "F2L 28",
+              "alg": "R U R' U' F R' F' R"
+            },
+            {
+              "id": "f2l-29",
+              "name": "F2L 29",
+              "alg": "R' F R F' U R U' R'"
+            },
+            {
+              "id": "f2l-30",
+              "name": "F2L 30",
+              "alg": "R U R' U' R U R'"
+            }
+          ]
+        },
+        {
+          "id": "f2l-both-slot",
+          "order": 6,
+          "title": "Both in slot · Cả hai trong khe",
+          "say": "",
+          "sideColors": false,
+          "hold": "Quay cả khối cho khe cần làm về phía trước bên phải, rồi xoay mặt trên cho giống hình.",
+          "focus": {
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "W-G-R",
+            "W-B-R",
+            "W-B-O",
+            "G-R",
+            "B-R",
+            "B-O"
+          ],
+          "goal": {
+            "kind": "solved",
+            "pieces": [
+              "white-edges",
+              "white-corners",
+              "middle-edges"
+            ]
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "f2l-38",
+              "name": "F2L 38",
+              "alg": "R' F R F' R U' R' U R U' R' U2 R U' R'"
+            },
+            {
+              "id": "f2l-39",
+              "name": "F2L 39",
+              "alg": "R U' R' U' R U R' U2 R U' R'"
+            },
+            {
+              "id": "f2l-40",
+              "name": "F2L 40",
+              "alg": "R U' R' U R U2' R' U R U' R'"
+            },
+            {
+              "id": "f2l-41",
+              "name": "F2L 41",
+              "alg": "r U' r' U2 r U r' R U R'"
+            },
+            {
+              "id": "f2l-42",
+              "name": "F2L 42",
+              "alg": "R U' R' r U' r' U2 r U r'"
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

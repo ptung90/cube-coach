@@ -1,4 +1,7 @@
-import { getLesson, shortTitle, nextInCourse } from "../src/data/lesson";
+import { getLesson, shortTitle, nextInCourse, caseSetup } from "../src/data/lesson";
+import { applyFromStart, meets } from "../src/cube/pattern";
+import type { KPattern } from "cubing/kpuzzle";
+import type { Step } from "../src/data/types";
 
 const cfop = getLesson("3x3", "cfop");
 
@@ -50,6 +53,97 @@ describe("nextInCourse (CFOP đủ drills each case in turn)", () => {
       kind: "step",
       layerId: cfop.layers[1].id,
       stepId: cfop.layers[1].steps[0].id,
+    });
+  });
+});
+
+// ---- shared checks for the CFOP đủ layers ----
+
+const AUFS = ["", "U", "U2", "U'"];
+let reference: KPattern;
+beforeAll(async () => {
+  reference = await applyFromStart("");
+});
+const layerOf = (id: string) => cfop.layers.find((l) => l.id === id);
+const casesOf = (layerId: string) => (layerOf(layerId)?.steps ?? []).flatMap((s) => s.cases.map((c) => [s, c] as const));
+const centresHome = (p: KPattern) =>
+  JSON.stringify([p.patternData.CENTERS.pieces, p.patternData.CENTERS.orientation]) ===
+  JSON.stringify([reference.patternData.CENTERS.pieces, reference.patternData.CENTERS.orientation]);
+/** Spatial slots (cubing.js): corner 4 = DFR, edge 8 = FR — the front-right F2L slot while held yellow up. */
+const at = (p: KPattern, orbit: "CORNERS" | "EDGES", homeSlot: number) => {
+  const piece = reference.patternData[orbit].pieces[homeSlot];
+  const pos = p.patternData[orbit].pieces.indexOf(piece);
+  return [pos, p.patternData[orbit].orientation[pos]] as const;
+};
+
+describe("F2L", () => {
+  const STEPS: [string, string, number][] = [
+    ["f2l-white-up", "White up · Trắng nhìn lên", 8],
+    ["f2l-white-right", "White right · Trắng nhìn phải", 8],
+    ["f2l-white-front", "White front · Trắng nhìn trước", 8],
+    ["f2l-edge-slot", "Edge in slot · Cạnh trong khe", 6],
+    ["f2l-corner-slot", "Corner in slot · Góc trong khe", 6],
+    ["f2l-both-slot", "Both in slot · Cả hai trong khe", 5],
+  ];
+  const pairClass = (p: KPattern) =>
+    AUFS.map((a) => {
+      const q = a ? p.applyAlg(a) : p;
+      return JSON.stringify([at(q, "CORNERS", 4), at(q, "EDGES", 8)]);
+    }).sort()[0];
+  /** White sticker of the pair's corner when it sits at UFR: up is 0; front and right are measured once. */
+  let ORI_FRONT: number, ORI_RIGHT: number;
+  beforeAll(async () => {
+    ORI_FRONT = at(await applyFromStart("R"), "CORNERS", 4)[1];
+    ORI_RIGHT = at(await applyFromStart("F'"), "CORNERS", 4)[1];
+  });
+  const groupOf = (p: KPattern) => {
+    const [cp, co] = at(p, "CORNERS", 4);
+    const [ep] = at(p, "EDGES", 8);
+    if (cp < 4 && ep < 4) return co === 0 ? "f2l-white-up" : co === ORI_RIGHT ? "f2l-white-right" : co === ORI_FRONT ? "f2l-white-front" : "?";
+    if (cp < 4) return "f2l-edge-slot";
+    if (ep < 4) return "f2l-corner-slot";
+    return "f2l-both-slot";
+  };
+
+  test("the layer, its steps and their sizes", () => {
+    const f2l = layerOf("f2l")!;
+    expect([f2l.title, f2l.subtitle, f2l.order]).toEqual(["F2L", "Ghép cặp", 2]);
+    expect(f2l.steps.map((s) => [s.id, s.title, s.cases.length])).toEqual(STEPS);
+  });
+  test("every case takes the step's hold", () => {
+    const HOLD = "Quay cả khối cho khe cần làm về phía trước bên phải, rồi xoay mặt trên cho giống hình.";
+    for (const [s, c] of casesOf("f2l")) expect([s.hold, c.hold]).toEqual([HOLD, HOLD]);
+  });
+  test("names and ids follow the SpeedSolving numbering (1–42, 37 is the solved pair)", () => {
+    const nums = casesOf("f2l").map(([, c]) => {
+      expect(c.name).toMatch(/^F2L \d+$/);
+      const n = Number(c.name.slice(4));
+      expect(c.id).toBe(`f2l-${n}`);
+      return n;
+    });
+    expect([...nums].sort((a, b) => a - b)).toEqual([...Array(42).keys()].map((i) => i + 1).filter((n) => n !== 37));
+  });
+  test.each(casesOf("f2l").map(([s, c]) => [c.id, s, c] as const))("%s: centres home, pair not solved, right group", async (_id, s: Step, c) => {
+    const p = await applyFromStart(caseSetup(c));
+    expect(centresHome(p)).toBe(true);
+    expect(await meets(p, s.goal)).toBe(false);
+    expect(groupOf(p)).toBe(s.id);
+  });
+  test("41 distinct cases: every F2L case appears exactly once", async () => {
+    const classes = await Promise.all(casesOf("f2l").map(async ([, c]) => pairClass(await applyFromStart(caseSetup(c)))));
+    expect(classes).toHaveLength(41);
+    expect(new Set(classes).size).toBe(41);
+  });
+  test("formulas never start with a whole-cube or wide-U turn (every case is in the front-right slot)", () => {
+    for (const [, c] of casesOf("f2l")) expect(c.alg).not.toMatch(/^[yd]/);
+  });
+  test("after the Cross layer comes F2L", () => {
+    const wc = cfop.layers[0].steps[1];
+    expect(nextInCourse("3x3", "cfop", "layer-1", "white-cross", wc.cases.at(-1)!.id)).toEqual({
+      kind: "step",
+      layerId: "f2l",
+      stepId: "f2l-white-up",
+      title: "White up · Trắng nhìn lên",
     });
   });
 });
