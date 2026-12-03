@@ -114,14 +114,14 @@ describe("F2L", () => {
     const HOLD = "Quay cả khối cho khe cần làm về phía trước bên phải, rồi xoay mặt trên cho giống hình.";
     for (const [s, c] of casesOf("f2l")) expect([s.hold, c.hold]).toEqual([HOLD, HOLD]);
   });
-  test("names and ids follow the SpeedSolving numbering (1–42, 37 is the solved pair)", () => {
+  test("names and ids are F2L 1–41 (the wiki skips 37, its solved pair; its 38–42 are 37–41 here)", () => {
     const nums = casesOf("f2l").map(([, c]) => {
       expect(c.name).toMatch(/^F2L \d+$/);
       const n = Number(c.name.slice(4));
       expect(c.id).toBe(`f2l-${n}`);
       return n;
     });
-    expect([...nums].sort((a, b) => a - b)).toEqual([...Array(42).keys()].map((i) => i + 1).filter((n) => n !== 37));
+    expect([...nums].sort((a, b) => a - b)).toEqual([...Array(41).keys()].map((i) => i + 1));
   });
   test.each(casesOf("f2l").map(([s, c]) => [c.id, s, c] as const))("%s: centres home, pair not solved, right group", async (_id, s: Step, c) => {
     const p = await applyFromStart(caseSetup(c));
@@ -173,13 +173,12 @@ describe("PLL", () => {
     expect([pll.title, pll.subtitle]).toEqual(["PLL", "Hàng 3"]);
     expect(pll.steps.map((s) => [s.id, s.title, s.cases.map((c) => c.id.replace(/^pll-/, ""))])).toEqual(STEPS);
   });
-  test("names are the international perm names; every step shares the hold and side note", () => {
+  test("names are the international perm names; every step shares the hold, with no extra side note (the hold already says colours may differ)", () => {
     const HOLD = "Xoay mặt trên cho các dải màu giống hình. Màu trên khối có thể khác hình, chỉ cần chỗ nào giống màu nhau thì khớp.";
-    const cfop2Note = getLesson("3x3", "cfop2").layers.flatMap((l) => l.steps).find((s) => s.id === "pll-corners")!.sideNote;
     for (const [s, c] of casesOf("pll")) {
       const x = c.id.replace(/^pll-/, "");
       expect(c.name).toBe(`${x[0].toUpperCase()}${x.slice(1)}-perm`);
-      expect([s.hold, c.hold, s.sideNote, s.thumb, s.sideColors]).toEqual([HOLD, HOLD, cfop2Note, "2d-ll", true]);
+      expect([s.hold, c.hold, s.sideNote, s.thumb, s.sideColors]).toEqual([HOLD, HOLD, undefined, "2d-ll", false]);
     }
   });
   test.each(casesOf("pll").map(([s, c]) => [c.id, s, c] as const))("%s: centres home, top all yellow, not solved", async (_id, s: Step, c) => {

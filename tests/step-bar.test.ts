@@ -20,13 +20,22 @@ vi.mock("../src/cube/player", () => ({
     destroy: () => {},
   }),
 }));
-vi.mock("../src/cube/thumb", () => ({ createThumb: () => document.createElement("div"), VIEW: { latitude: 30, longitude: 30 } }));
+vi.mock("../src/cube/thumb", () => ({
+  createThumb: (setup: string) => {
+    const d = document.createElement("div");
+    d.className = "thumb";
+    d.dataset.setup = setup;
+    return d;
+  },
+  VIEW: { latitude: 30, longitude: 30 },
+}));
 
 const { stepBar } = await import("../src/screens/step-bar");
 const { renderSteps } = await import("../src/screens/steps");
 const { renderCases } = await import("../src/screens/cases");
 const { renderCase } = await import("../src/screens/case");
-const { getLesson, findStep } = await import("../src/data/lesson");
+const { getLesson, findStep, caseSetup } = await import("../src/data/lesson");
+const { header } = await import("../src/ui");
 
 function makeDeps() {
   const routes: Route[] = [];
@@ -82,7 +91,7 @@ test("the current step is centred in its row without scrolling the page", () => 
   const rect = Element.prototype.getBoundingClientRect;
   const width = Object.getOwnPropertyDescriptor(Element.prototype, "clientWidth")!;
   Element.prototype.getBoundingClientRect = function (this: Element) {
-    const box = this.classList.contains("step-bar-steps") ? { left: 10, width: 300 } : this.classList.contains("on") ? { left: 500, width: 100 } : { left: 0, width: 0 };
+    const box = this.classList.contains("step-bar-steps") ? { left: 10, width: 300 } : this.classList.contains("on") ? { left: 500 - (this.parentElement?.scrollLeft ?? 0), width: 100 } : { left: 0, width: 0 };
     return { ...box, right: box.left + box.width, top: 0, bottom: 0, height: 0, x: box.left, y: 0, toJSON: () => box } as DOMRect;
   };
   Object.defineProperty(Element.prototype, "clientWidth", { configurable: true, get(this: Element) { return this.classList.contains("step-bar-steps") ? 300 : 0; } });
@@ -98,6 +107,62 @@ test("the current step is centred in its row without scrolling the page", () => 
     Element.prototype.getBoundingClientRect = rect;
     Object.defineProperty(Element.prototype, "clientWidth", width);
   }
+});
+
+/** Fake layout: the step row is 300px wide at x=10; the current chip, 100px wide, sits at x=500 before the row scrolls. */
+function withRects(run: () => void) {
+  const rect = Element.prototype.getBoundingClientRect;
+  const width = Object.getOwnPropertyDescriptor(Element.prototype, "clientWidth")!;
+  Element.prototype.getBoundingClientRect = function (this: Element) {
+    const box = this.classList.contains("step-bar-steps") ? { left: 10, width: 300 } : this.classList.contains("on") ? { left: 500 - (this.parentElement?.scrollLeft ?? 0), width: 100 } : { left: 0, width: 0 };
+    return { ...box, right: box.left + box.width, top: 0, bottom: 0, height: 0, x: box.left, y: 0, toJSON: () => box } as DOMRect;
+  };
+  Object.defineProperty(Element.prototype, "clientWidth", { configurable: true, get(this: Element) { return this.classList.contains("step-bar-steps") ? 300 : 0; } });
+  try {
+    run();
+  } finally {
+    Element.prototype.getBoundingClientRect = rect;
+    Object.defineProperty(Element.prototype, "clientWidth", width);
+  }
+}
+
+test("switching to another layer starts its row at the beginning; switching back centres the current step again", () => {
+  const { deps, child } = makeDeps();
+  withRects(() => {
+    const root = document.createElement("div");
+    document.body.replaceChildren(root);
+    renderCases(root, deps, child.id, "layer-3", "yellow-edges");
+    vi.runAllTimers();
+    const row = root.querySelector<HTMLElement>(".step-bar-steps")!;
+    const [, l2, l3] = root.querySelectorAll<HTMLButtonElement>(".step-bar-layers button");
+    l2.click();
+    expect(row.scrollLeft).toBe(0);
+    l3.click();
+    expect(row.scrollLeft).toBe(390);
+  });
+});
+
+test("CFOP đủ step cards show each group's first case, not a solved cube", () => {
+  const { deps, child } = makeDeps();
+  const root = document.createElement("div");
+  renderSteps(root, deps, child.id, "oll", "3x3", "cfop");
+  const oll = getLesson("3x3", "cfop").layers.find((l) => l.id === "oll")!;
+  const setups = [...root.querySelectorAll<HTMLElement>(".card .thumb")].map((t) => t.dataset.setup);
+  expect(setups).toEqual(oll.steps.map((st) => caseSetup(st.cases[0])));
+});
+
+test("other courses keep the solved step pictures", () => {
+  const { deps, child } = makeDeps();
+  const root = document.createElement("div");
+  renderSteps(root, deps, child.id, "layer-3");
+  expect(new Set([...root.querySelectorAll<HTMLElement>(".card .thumb")].map((t) => t.dataset.setup))).toEqual(new Set([""]));
+});
+
+test("header: the Vietnamese gloss after the dot is its own span (hidden on phones); the text is unchanged", () => {
+  const h1 = header("14. Knight move · Mã nhảy", null).querySelector("h1")!;
+  expect(h1.textContent).toBe("14. Knight move · Mã nhảy");
+  expect(h1.querySelector(".gloss")?.textContent).toBe(" · Mã nhảy");
+  expect(header("OLL 21 (H)", null).querySelector(".gloss")).toBeNull();
 });
 
 const COURSES: [CubeKind, Method][] = [["3x3", "basic"], ["3x3", "cfop2"], ["3x3", "cfop"], ["2x2", "basic"]];

@@ -2,7 +2,7 @@ import { el, header, stars, rightSide, type Deps } from "../ui";
 import { courseField } from "../router";
 import { stepBar } from "./step-bar";
 import type { CubeKind, Method } from "../cube/kind";
-import { findLayer, caseKeysOfStep } from "../data/lesson";
+import { findLayer, caseKeysOfStep, caseSetup } from "../data/lesson";
 import { createThumb } from "../cube/thumb";
 import { layerIntro } from "../voice/phrases";
 
@@ -23,7 +23,8 @@ export function renderSteps(
       onclick: () => deps.navigate({ name: "cases", childId, layerId, stepId: step.id, ...on }),
     },
       el("span", { class: "card-num" }, String(step.order)),
-      el("span", { class: "card-thumb" }, createThumb("", step.focus, "top", cube, step.thumb ?? "3d")),
+      // CFOP đủ groups (OLL shapes, PLL swaps) differ only by their cases: show the first one, not a solved cube.
+      el("span", { class: "card-thumb" }, createThumb(method === "cfop" ? caseSetup(step.cases[0]) : "", step.focus, "top", cube, step.thumb ?? "3d")),
       el("span", { class: "card-text" }, el("strong", {}, step.title)),
       stars(deps.store.countLearned(childId, keys), keys.length));
   });

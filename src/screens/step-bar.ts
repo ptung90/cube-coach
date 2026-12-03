@@ -27,6 +27,15 @@ export function stepBar(
   );
   layerRow.append(...layerChips);
 
+  /** Centre the current step in its row. Only the row scrolls: scrollIntoView would also scroll the page. */
+  function centre() {
+    const current = stepRow.querySelector<HTMLElement>(".on");
+    if (!current) return;
+    const row = stepRow.getBoundingClientRect();
+    const chip = current.getBoundingClientRect();
+    stepRow.scrollLeft = chip.left - row.left + stepRow.scrollLeft + chip.width / 2 - stepRow.clientWidth / 2;
+  }
+
   function show(layer: Layer) {
     layerChips.forEach((chip, i) => {
       const on = layers[i] === layer;
@@ -48,18 +57,14 @@ export function stepBar(
         return chip;
       }),
     );
+    // Another layer's row starts at its beginning; back on this page's layer, its step is centred again.
+    stepRow.scrollLeft = 0;
+    centre();
   }
   show(layers.find((l) => l.id === layerId) ?? layers[0]);
 
-  // Once on the page, centre the current step in its row. Only the row scrolls:
-  // scrollIntoView would also scroll the page and tuck the bar under the sticky header.
-  setTimeout(() => {
-    const current = stepRow.querySelector<HTMLElement>(".on");
-    if (!current) return;
-    const row = stepRow.getBoundingClientRect();
-    const chip = current.getBoundingClientRect();
-    stepRow.scrollLeft = chip.left - row.left + stepRow.scrollLeft + chip.width / 2 - stepRow.clientWidth / 2;
-  }, 0);
+  // Once on the page (laid out), centre the current step.
+  setTimeout(centre, 0);
 
   return el("nav", { class: "step-bar", ariaLabel: "Các bước" }, layerRow, stepRow);
 }

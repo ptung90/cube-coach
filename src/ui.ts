@@ -20,12 +20,18 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return e;
 }
 
+/** "<standard> · <gloss>": the gloss gets its own span so narrow screens can drop it (CSS). */
+function titleParts(title: string): (string | HTMLElement)[] {
+  const i = title.indexOf(" · ");
+  return i < 0 ? [title] : [title.slice(0, i), el("span", { class: "gloss" }, title.slice(i))];
+}
+
 export function header(title: string, back: (() => void) | null, extra?: Node): HTMLElement {
   return el(
     "header",
     { class: "bar" },
     back ? el("button", { class: "back", ariaLabel: "Quay lại", onclick: back }, "‹") : el("span", { class: "back-spacer" }),
-    el("h1", {}, title),
+    el("h1", {}, ...titleParts(title)),
     extra ?? el("span", { class: "back-spacer" }),
   );
 }

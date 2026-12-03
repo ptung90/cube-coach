@@ -44,7 +44,7 @@ const EXPECTED_STEPS: Record<string, Record<string, string[]>> = {
 const SIDE_COLOR_STEPS: Record<string, string[]> = {
   "3x3/basic": ["white-cross", "white-corners", "middle-edges", "yellow-edges", "yellow-corners-place"],
   "3x3/cfop2": ["white-cross", "white-corners", "middle-edges", "pll-corners", "pll-edges"],
-  "3x3/cfop": ["white-cross", "pll-epll", "pll-corners-only", "pll-adjacent", "pll-g", "pll-diagonal"],
+  "3x3/cfop": ["white-cross"],
   "2x2/basic": ["white-corners", "yellow-corners-place"],
 };
 const COURSE_ROWS = COURSES.map((c) => [`${c.cube}/${c.method}`, c.cube, c.method] as const);

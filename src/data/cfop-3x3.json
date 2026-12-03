@@ -444,28 +444,28 @@
           },
           "cases": [
             {
+              "id": "f2l-37",
+              "name": "F2L 37",
+              "alg": "R' F R F' R U' R' U R U' R' U2 R U' R'"
+            },
+            {
               "id": "f2l-38",
               "name": "F2L 38",
-              "alg": "R' F R F' R U' R' U R U' R' U2 R U' R'"
+              "alg": "R U' R' U' R U R' U2 R U' R'"
             },
             {
               "id": "f2l-39",
               "name": "F2L 39",
-              "alg": "R U' R' U' R U R' U2 R U' R'"
+              "alg": "R U' R' U R U2' R' U R U' R'"
             },
             {
               "id": "f2l-40",
               "name": "F2L 40",
-              "alg": "R U' R' U R U2' R' U R U' R'"
+              "alg": "r U' r' U2 r U r' R U R'"
             },
             {
               "id": "f2l-41",
               "name": "F2L 41",
-              "alg": "r U' r' U2 r U r' R U R'"
-            },
-            {
-              "id": "f2l-42",
-              "name": "F2L 42",
               "alg": "R U' R' r U' r' U2 r U r'"
             }
           ]
@@ -1437,8 +1437,7 @@
           "title": "Edges only (EPLL) · Chỉ đổi cạnh",
           "say": "",
           "hold": "Xoay mặt trên cho các dải màu giống hình. Màu trên khối có thể khác hình, chỉ cần chỗ nào giống màu nhau thì khớp.",
-          "sideColors": true,
-          "sideNote": "Màu ở hình có thể khác khối của {you}: chỉ cần xem hai góc nào giống màu nhau.",
+          "sideColors": false,
           "thumb": "2d-ll",
           "focus": {
             "regular": [
@@ -1502,8 +1501,7 @@
           "title": "Corners only · Chỉ đổi góc",
           "say": "",
           "hold": "Xoay mặt trên cho các dải màu giống hình. Màu trên khối có thể khác hình, chỉ cần chỗ nào giống màu nhau thì khớp.",
-          "sideColors": true,
-          "sideNote": "Màu ở hình có thể khác khối của {you}: chỉ cần xem hai góc nào giống màu nhau.",
+          "sideColors": false,
           "thumb": "2d-ll",
           "focus": {
             "regular": [
@@ -1562,8 +1560,7 @@
           "title": "Adjacent swap · Hai góc kề",
           "say": "",
           "hold": "Xoay mặt trên cho các dải màu giống hình. Màu trên khối có thể khác hình, chỉ cần chỗ nào giống màu nhau thì khớp.",
-          "sideColors": true,
-          "sideNote": "Màu ở hình có thể khác khối của {you}: chỉ cần xem hai góc nào giống màu nhau.",
+          "sideColors": false,
           "thumb": "2d-ll",
           "focus": {
             "regular": [
@@ -1637,8 +1634,7 @@
           "title": "G perms · Nhóm G",
           "say": "",
           "hold": "Xoay mặt trên cho các dải màu giống hình. Màu trên khối có thể khác hình, chỉ cần chỗ nào giống màu nhau thì khớp.",
-          "sideColors": true,
-          "sideNote": "Màu ở hình có thể khác khối của {you}: chỉ cần xem hai góc nào giống màu nhau.",
+          "sideColors": false,
           "thumb": "2d-ll",
           "focus": {
             "regular": [
@@ -1702,8 +1698,7 @@
           "title": "Diagonal swap · Hai góc chéo",
           "say": "",
           "hold": "Xoay mặt trên cho các dải màu giống hình. Màu trên khối có thể khác hình, chỉ cần chỗ nào giống màu nhau thì khớp.",
-          "sideColors": true,
-          "sideNote": "Màu ở hình có thể khác khối của {you}: chỉ cần xem hai góc nào giống màu nhau.",
+          "sideColors": false,
           "thumb": "2d-ll",
           "focus": {
             "regular": [
