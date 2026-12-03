@@ -108,3 +108,31 @@ test("CFOP đủ chips use the standard name", () => {
   expect(texts(bar, ".step-bar-layers button")[0]).toBe("Cross");
   expect(texts(bar, ".step-bar-steps button")).toEqual(["Daisy", "Cross"]);
 });
+
+describe("the case screen's next button", () => {
+  /** Render a case with a player that reports the formula finished, and return the next-case button. */
+  function doneCase(method: Method, layerId: string, stepId: string, caseId: string) {
+    const { deps, routes, child } = makeDeps();
+    const root = document.createElement("div");
+    renderCase(root, deps, child.id, layerId, stepId, caseId, "3x3", method);
+    const btn = root.querySelector(".next-case") as HTMLButtonElement | null;
+    return { btn, routes, root, childId: child.id };
+  }
+  test("Cơ bản: a case without next shows no Bước tiếp", () => {
+    const step = findStep("layer-2", "middle-edges")!;
+    const c = step.cases.find((x) => !x.next)!;
+    expect(doneCase("basic", "layer-2", "middle-edges", c.id).btn).toBeNull();
+  });
+  test("CFOP đủ: the last case of a step offers the next step", () => {
+    const daisy = getLesson("3x3", "cfop").layers[0].steps[0];
+    const { btn, routes, childId } = doneCase("cfop", "layer-1", "daisy", daisy.cases.at(-1)!.id);
+    expect(btn?.textContent).toBe("Bước tiếp: Cross · Dấu cộng trắng ›");
+    btn!.click();
+    expect(routes.at(-1)).toEqual({ name: "cases", childId, layerId: "layer-1", stepId: "white-cross", method: "cfop" });
+  });
+  test("CFOP đủ: other cases offer the next case", () => {
+    const daisy = getLesson("3x3", "cfop").layers[0].steps[0];
+    const { btn } = doneCase("cfop", "layer-1", "daisy", daisy.cases[0].id);
+    expect(btn?.textContent).toBe(`Tiếp: ${daisy.cases[1].name} ›`);
+  });
+});

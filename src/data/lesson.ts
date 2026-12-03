@@ -91,3 +91,32 @@ export const caseKeysOfStep = (layer: Layer, step: Step, cube: CubeKind = "3x3")
   step.cases.map((c) => caseKey(layer.id, step.id, c.id, cube));
 export const caseKeysOfLayer = (layer: Layer, cube: CubeKind = "3x3"): string[] =>
   layer.steps.flatMap((s) => caseKeysOfStep(layer, s, cube));
+
+export type NextInCourse =
+  | { kind: "case"; caseId: string; name: string }
+  | { kind: "step"; layerId: string; stepId: string; title: string };
+
+/**
+ * What follows a case when drilling a course in order: the next case of the step, else the next step
+ * of the layer, else the first step of the next layer, else nothing.
+ */
+export function nextInCourse(
+  cube: CubeKind,
+  method: Method,
+  layerId: string,
+  stepId: string,
+  caseId: string,
+): NextInCourse | null {
+  const layers = getLesson(cube, method).layers;
+  const li = layers.findIndex((l) => l.id === layerId);
+  const steps = layers[li]?.steps ?? [];
+  const si = steps.findIndex((s) => s.id === stepId);
+  const cases = steps[si]?.cases ?? [];
+  const ci = cases.findIndex((c) => c.id === caseId);
+  if (ci < 0) return null;
+  if (ci + 1 < cases.length) return { kind: "case", caseId: cases[ci + 1].id, name: cases[ci + 1].name };
+  const toStep = (l: Layer, s: Step): NextInCourse => ({ kind: "step", layerId: l.id, stepId: s.id, title: s.title });
+  if (si + 1 < steps.length) return toStep(layers[li], steps[si + 1]);
+  const nextLayer = layers[li + 1];
+  return nextLayer?.steps[0] ? toStep(nextLayer, nextLayer.steps[0]) : null;
+}

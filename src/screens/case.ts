@@ -3,7 +3,7 @@ import { courseField } from "../router";
 import { stepBar } from "./step-bar";
 import type { CubeKind, Method } from "../cube/kind";
 import { youSay } from "../address";
-import { findStep, findCase, caseSetup, caseKey } from "../data/lesson";
+import { findStep, findCase, caseSetup, caseKey, nextInCourse } from "../data/lesson";
 import { mountCasePlayer } from "../cube/player";
 import { moveArrow, moveLabelVi, type Move } from "../cube/moves";
 import { stepSideNote, PRAISE, caseHold, caseIntro, moveSay, repeatIntro } from "../voice/phrases";
@@ -55,18 +55,24 @@ export function renderCase(
   };
   paintStar();
 
-  const nextCase = c.next ? findCase(layerId, stepId, c.next, cube, method) : undefined;
-  const nextCaseBtn = nextCase
-    ? el(
-        "button",
-        {
-          class: "pill next-case",
-          hidden: true,
-          onclick: () => deps.navigate({ name: "case", childId, layerId, stepId, caseId: nextCase.id, ...on }),
-        },
-        `Tiếp: ${nextCase.name} ›`,
-      )
-    : null;
+  // CFOP đủ drills every case in order, then moves on to the next step; the other courses follow `next`.
+  const nextButton = (label: string, onclick: () => void) => el("button", { class: "pill next-case", hidden: true, onclick }, label);
+  let nextCaseBtn: HTMLButtonElement | null = null;
+  if (method === "cfop") {
+    const n = nextInCourse(cube, method, layerId, stepId, caseId);
+    if (n?.kind === "case")
+      nextCaseBtn = nextButton(`Tiếp: ${n.name} ›`, () => deps.navigate({ name: "case", childId, layerId, stepId, caseId: n.caseId, ...on }));
+    else if (n?.kind === "step")
+      nextCaseBtn = nextButton(`Bước tiếp: ${n.title} ›`, () =>
+        deps.navigate({ name: "cases", childId, layerId: n.layerId, stepId: n.stepId, ...on }),
+      );
+  } else {
+    const nextCase = c.next ? findCase(layerId, stepId, c.next, cube, method) : undefined;
+    if (nextCase)
+      nextCaseBtn = nextButton(`Tiếp: ${nextCase.name} ›`, () =>
+        deps.navigate({ name: "case", childId, layerId, stepId, caseId: nextCase.id, ...on }),
+      );
+  }
 
   const holdLine = el(
     "p",
