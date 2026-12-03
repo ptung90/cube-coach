@@ -147,3 +147,66 @@ describe("F2L", () => {
     });
   });
 });
+
+describe("PLL", () => {
+  const STEPS: [string, string, string[]][] = [
+    ["pll-epll", "Edges only (EPLL) · Chỉ đổi cạnh", ["ua", "ub", "h", "z"]],
+    ["pll-corners-only", "Corners only · Chỉ đổi góc", ["aa", "ab", "e"]],
+    ["pll-adjacent", "Adjacent swap · Hai góc kề", ["t", "f", "ja", "jb", "ra", "rb"]],
+    ["pll-g", "G perms · Nhóm G", ["ga", "gb", "gc", "gd"]],
+    ["pll-diagonal", "Diagonal swap · Hai góc chéo", ["v", "y", "na", "nb"]],
+  ];
+  type Orbit = "EDGES" | "CORNERS";
+  const home = (p: KPattern, o: Orbit, s: number) => reference.patternData[o].pieces.indexOf(p.patternData[o].pieces[s]);
+  const shifted = (p: KPattern, o: Orbit, k: number) => [0, 1, 2, 3].map((s) => (home(p, o, s) + k) % 4).join("");
+  /** The case up to the top turn before (a) and after (k) the formula. */
+  const pllClass = (p: KPattern) =>
+    AUFS.flatMap((a) => {
+      const q = a ? p.applyAlg(a) : p;
+      return [0, 1, 2, 3].map((k) => shifted(q, "CORNERS", k) + shifted(q, "EDGES", k));
+    }).sort()[0];
+  /** Every piece of the orbit is home once the top is turned the right way. */
+  const solvedUpToAUF = (p: KPattern, o: Orbit) => AUFS.some((a) => shifted(a ? p.applyAlg(a) : p, o, 0) === "0123");
+
+  test("the layer, its steps and cases", () => {
+    const pll = layerOf("pll")!;
+    expect([pll.title, pll.subtitle]).toEqual(["PLL", "Hàng 3"]);
+    expect(pll.steps.map((s) => [s.id, s.title, s.cases.map((c) => c.id.replace(/^pll-/, ""))])).toEqual(STEPS);
+  });
+  test("names are the international perm names; every step shares the hold and side note", () => {
+    const HOLD = "Xoay mặt trên cho các dải màu giống hình. Màu trên khối có thể khác hình, chỉ cần chỗ nào giống màu nhau thì khớp.";
+    const cfop2Note = getLesson("3x3", "cfop2").layers.flatMap((l) => l.steps).find((s) => s.id === "pll-corners")!.sideNote;
+    for (const [s, c] of casesOf("pll")) {
+      const x = c.id.replace(/^pll-/, "");
+      expect(c.name).toBe(`${x[0].toUpperCase()}${x.slice(1)}-perm`);
+      expect([s.hold, c.hold, s.sideNote, s.thumb, s.sideColors]).toEqual([HOLD, HOLD, cfop2Note, "2d-ll", true]);
+    }
+  });
+  test.each(casesOf("pll").map(([s, c]) => [c.id, s, c] as const))("%s: centres home, top all yellow, not solved", async (_id, s: Step, c) => {
+    const p = await applyFromStart(caseSetup(c));
+    expect(centresHome(p)).toBe(true);
+    expect(await meets(p, { kind: "topOriented", pieces: ["yellow-edges", "yellow-corners"] })).toBe(true);
+    expect(await meets(p, s.goal)).toBe(false);
+    const corners = solvedUpToAUF(p, "CORNERS");
+    const edges = solvedUpToAUF(p, "EDGES");
+    // H: its edges alone are fixed by U2 (the corners then are not), so EPLL only needs the corners.
+    if (s.id === "pll-epll") expect(corners).toBe(true);
+    else if (s.id === "pll-corners-only") expect([corners, edges]).toEqual([false, true]);
+    else expect([corners, edges]).toEqual([false, false]);
+  });
+  test("21 distinct cases, none of them already solved", async () => {
+    const classes = await Promise.all(casesOf("pll").map(async ([, c]) => pllClass(await applyFromStart(caseSetup(c)))));
+    expect(classes).toHaveLength(21);
+    expect(new Set(classes).size).toBe(21);
+    expect(classes).not.toContain(pllClass(reference));
+  });
+  test("after F2L comes PLL", () => {
+    const last = layerOf("f2l")!.steps.at(-1)!;
+    expect(nextInCourse("3x3", "cfop", "f2l", last.id, last.cases.at(-1)!.id)).toEqual({
+      kind: "step",
+      layerId: "pll",
+      stepId: "pll-epll",
+      title: "Edges only (EPLL) · Chỉ đổi cạnh",
+    });
+  });
+});

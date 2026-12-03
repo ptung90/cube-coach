@@ -471,6 +471,345 @@
           ]
         }
       ]
+    },
+    {
+      "id": "pll",
+      "order": 3,
+      "title": "PLL",
+      "subtitle": "Hàng 3",
+      "say": "",
+      "steps": [
+        {
+          "id": "pll-epll",
+          "order": 1,
+          "title": "Edges only (EPLL) · Chỉ đổi cạnh",
+          "say": "",
+          "hold": "Xoay mặt trên cho các dải màu giống hình. Màu trên khối có thể khác hình, chỉ cần chỗ nào giống màu nhau thì khớp.",
+          "sideColors": true,
+          "sideNote": "Màu ở hình có thể khác khối của {you}: chỉ cần xem hai góc nào giống màu nhau.",
+          "thumb": "2d-ll",
+          "focus": {
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges",
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "white-corners",
+            "middle-edges"
+          ],
+          "goal": {
+            "kind": "solved",
+            "pieces": [
+              "yellow-edges",
+              "yellow-corners"
+            ],
+            "allowAUF": true
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges",
+                "yellow-edges",
+                "yellow-corners"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "pll-ua",
+              "name": "Ua-perm",
+              "alg": "M2 U M U2 M' U M2"
+            },
+            {
+              "id": "pll-ub",
+              "name": "Ub-perm",
+              "alg": "M2 U' M U2 M' U' M2"
+            },
+            {
+              "id": "pll-h",
+              "name": "H-perm",
+              "alg": "M2 U M2 U2 M2 U M2"
+            },
+            {
+              "id": "pll-z",
+              "name": "Z-perm",
+              "alg": "M2 U M2 U M' U2 M2 U2 M'"
+            }
+          ]
+        },
+        {
+          "id": "pll-corners-only",
+          "order": 2,
+          "title": "Corners only · Chỉ đổi góc",
+          "say": "",
+          "hold": "Xoay mặt trên cho các dải màu giống hình. Màu trên khối có thể khác hình, chỉ cần chỗ nào giống màu nhau thì khớp.",
+          "sideColors": true,
+          "sideNote": "Màu ở hình có thể khác khối của {you}: chỉ cần xem hai góc nào giống màu nhau.",
+          "thumb": "2d-ll",
+          "focus": {
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges",
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "white-corners",
+            "middle-edges"
+          ],
+          "goal": {
+            "kind": "solved",
+            "pieces": [
+              "yellow-edges",
+              "yellow-corners"
+            ],
+            "allowAUF": true
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges",
+                "yellow-edges",
+                "yellow-corners"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "pll-aa",
+              "name": "Aa-perm",
+              "alg": "x R' U R' D2 R U' R' D2 R2 x'"
+            },
+            {
+              "id": "pll-ab",
+              "name": "Ab-perm",
+              "alg": "x R2' D2 R U R' D2 R U' R x'"
+            },
+            {
+              "id": "pll-e",
+              "name": "E-perm",
+              "alg": "x' R U' R' D R U R' D' R U R' D R U' R' D' x"
+            }
+          ]
+        },
+        {
+          "id": "pll-adjacent",
+          "order": 3,
+          "title": "Adjacent swap · Hai góc kề",
+          "say": "",
+          "hold": "Xoay mặt trên cho các dải màu giống hình. Màu trên khối có thể khác hình, chỉ cần chỗ nào giống màu nhau thì khớp.",
+          "sideColors": true,
+          "sideNote": "Màu ở hình có thể khác khối của {you}: chỉ cần xem hai góc nào giống màu nhau.",
+          "thumb": "2d-ll",
+          "focus": {
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges",
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "white-corners",
+            "middle-edges"
+          ],
+          "goal": {
+            "kind": "solved",
+            "pieces": [
+              "yellow-edges",
+              "yellow-corners"
+            ],
+            "allowAUF": true
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges",
+                "yellow-edges",
+                "yellow-corners"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "pll-t",
+              "name": "T-perm",
+              "alg": "R U R' U' R' F R2 U' R' U' R U R' F'"
+            },
+            {
+              "id": "pll-f",
+              "name": "F-perm",
+              "alg": "R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R"
+            },
+            {
+              "id": "pll-ja",
+              "name": "Ja-perm",
+              "alg": "x R2 F R F' R U2 r' U r U2 x'"
+            },
+            {
+              "id": "pll-jb",
+              "name": "Jb-perm",
+              "alg": "R U R' F' R U R' U' R' F R2 U' R'"
+            },
+            {
+              "id": "pll-ra",
+              "name": "Ra-perm",
+              "alg": "R U' R' U' R U R D R' U' R D' R' U2 R'"
+            },
+            {
+              "id": "pll-rb",
+              "name": "Rb-perm",
+              "alg": "R2 F R U R U' R' F' R U2 R' U2 R"
+            }
+          ]
+        },
+        {
+          "id": "pll-g",
+          "order": 4,
+          "title": "G perms · Nhóm G",
+          "say": "",
+          "hold": "Xoay mặt trên cho các dải màu giống hình. Màu trên khối có thể khác hình, chỉ cần chỗ nào giống màu nhau thì khớp.",
+          "sideColors": true,
+          "sideNote": "Màu ở hình có thể khác khối của {you}: chỉ cần xem hai góc nào giống màu nhau.",
+          "thumb": "2d-ll",
+          "focus": {
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges",
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "white-corners",
+            "middle-edges"
+          ],
+          "goal": {
+            "kind": "solved",
+            "pieces": [
+              "yellow-edges",
+              "yellow-corners"
+            ],
+            "allowAUF": true
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges",
+                "yellow-edges",
+                "yellow-corners"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "pll-ga",
+              "name": "Ga-perm",
+              "alg": "R2 U R' U R' U' R U' R2 U' D R' U R D'"
+            },
+            {
+              "id": "pll-gb",
+              "name": "Gb-perm",
+              "alg": "R' U' R U D' R2 U R' U R U' R U' R2 D"
+            },
+            {
+              "id": "pll-gc",
+              "name": "Gc-perm",
+              "alg": "R2 U' R U' R U R' U R2 U D' R U' R' D"
+            },
+            {
+              "id": "pll-gd",
+              "name": "Gd-perm",
+              "alg": "R U R' U' D R2 U' R U' R' U R' U R2 D'"
+            }
+          ]
+        },
+        {
+          "id": "pll-diagonal",
+          "order": 5,
+          "title": "Diagonal swap · Hai góc chéo",
+          "say": "",
+          "hold": "Xoay mặt trên cho các dải màu giống hình. Màu trên khối có thể khác hình, chỉ cần chỗ nào giống màu nhau thì khớp.",
+          "sideColors": true,
+          "sideNote": "Màu ở hình có thể khác khối của {you}: chỉ cần xem hai góc nào giống màu nhau.",
+          "thumb": "2d-ll",
+          "focus": {
+            "regular": [
+              "white-edges",
+              "white-corners",
+              "middle-edges",
+              "yellow-edges",
+              "yellow-corners"
+            ]
+          },
+          "keep": [
+            "white-edges",
+            "white-corners",
+            "middle-edges"
+          ],
+          "goal": {
+            "kind": "solved",
+            "pieces": [
+              "yellow-edges",
+              "yellow-corners"
+            ],
+            "allowAUF": true
+          },
+          "goalShow": {
+            "focus": {
+              "regular": [
+                "white-edges",
+                "white-corners",
+                "middle-edges",
+                "yellow-edges",
+                "yellow-corners"
+              ]
+            }
+          },
+          "cases": [
+            {
+              "id": "pll-v",
+              "name": "V-perm",
+              "alg": "R' U R' U' R D' R' D R' U D' R2 U' R2 D R2"
+            },
+            {
+              "id": "pll-y",
+              "name": "Y-perm",
+              "alg": "F R U' R' U' R U R' F' R U R' U' R' F R F'"
+            },
+            {
+              "id": "pll-na",
+              "name": "Na-perm",
+              "alg": "R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'"
+            },
+            {
+              "id": "pll-nb",
+              "name": "Nb-perm",
+              "alg": "R' U R U' R' F' U' F R U R' F R' F' R U' R"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
