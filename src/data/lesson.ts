@@ -38,7 +38,7 @@ export const getLesson = (cube: CubeKind = "3x3", method: Method = "basic"): Les
 
 /** Faces turned by any case formula, in the order R L U D F B. */
 export function facesInLesson(cube: CubeKind = "3x3", method: Method = "basic"): Face[] {
-  const used = new Set(
+  const used = new Set<string>(
     getLesson(cube, method).layers.flatMap((l) => l.steps.flatMap((s) => s.cases.flatMap((c) => parseAlg(c.alg).map((m) => m.face)))),
   );
   return (["R", "L", "U", "D", "F", "B"] as Face[]).filter((f) => used.has(f));

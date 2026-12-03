@@ -1,4 +1,5 @@
-import { parseAlg, invertAlg, expandRepeat, moveLabelVi, moveArrow } from "../src/cube/moves";
+import { parseAlg, invertAlg, expandRepeat, moveLabelVi, moveArrow, isRotation } from "../src/cube/moves";
+import { applyFromStart } from "../src/cube/pattern";
 
 test("parseAlg", () => {
   expect(parseAlg("R U' F2")).toEqual([
@@ -9,9 +10,10 @@ test("parseAlg", () => {
   expect(parseAlg("  ")).toEqual([]);
 });
 
-test("parseAlg rejects rotations and junk", () => {
-  expect(() => parseAlg("x2")).toThrow();
+test("parseAlg rejects junk", () => {
   expect(() => parseAlg("R Q")).toThrow();
+  expect(() => parseAlg("X")).toThrow();
+  expect(() => parseAlg("R3")).toThrow();
 });
 
 test("invertAlg", () => {
@@ -45,4 +47,41 @@ test("moveArrow", () => {
     ["⬆", "⬇", "⬇", "⬆", "⬅", "➡", "➡", "⬅", "↻", "↺"],
   );
   expect(A("F2")).toBe("↻×2");
+});
+
+describe("wide, slice and rotation moves", () => {
+  const ALL = ["R", "L", "U", "D", "F", "B", "r", "l", "u", "d", "f", "b", "M", "E", "S", "x", "y", "z"];
+  test.each(ALL)("%s, %s', %s2 parse and invert", (t) => {
+    for (const s of [t, `${t}'`, `${t}2`]) expect(parseAlg(s)[0].face).toBe(t);
+    expect(invertAlg(`${t} ${t}2 ${t}'`)).toBe(`${t} ${t}2 ${t}'`);
+  });
+  test("Rw is a wide R", () => expect(parseAlg("Rw'")[0]).toEqual({ face: "r", amount: -1, text: "Rw'" }));
+  test("w only follows an upper-case face", () => {
+    expect(() => parseAlg("rw")).toThrow();
+    expect(() => parseAlg("Mw")).toThrow();
+  });
+  test.each(ALL)("%s then its inverse is the identity on the cube", async (t) => {
+    const solved = await applyFromStart("");
+    for (const s of [t, `${t}'`, `${t}2`]) {
+      const p = await applyFromStart(`${s} ${invertAlg(s)}`);
+      expect(p.isIdentical(solved)).toBe(true);
+    }
+  });
+  test.each(ALL)("%s has a label and an arrow for every amount", (t) => {
+    for (const m of parseAlg(`${t} ${t}' ${t}2`)) {
+      expect(moveLabelVi(m).length).toBeGreaterThan(0);
+      expect(moveArrow(m).length).toBeGreaterThan(0);
+    }
+  });
+  test("labels name the move in the held frame", () => {
+    expect(moveLabelVi(parseAlg("r")[0])).toBe("Phải 2 lớp lên");
+    expect(moveLabelVi(parseAlg("M")[0])).toBe("Giữa xuống");
+    expect(moveLabelVi(parseAlg("x")[0])).toBe("Lật cả khối lên");
+    expect(moveLabelVi(parseAlg("y")[0])).toBe("Quay cả khối qua trái");
+  });
+  test("rotations are marked as whole-cube", () => {
+    expect(isRotation(parseAlg("y'")[0])).toBe(true);
+    expect(isRotation(parseAlg("M")[0])).toBe(false);
+    expect(moveArrow(parseAlg("x")[0]).startsWith("🔄")).toBe(true);
+  });
 });
