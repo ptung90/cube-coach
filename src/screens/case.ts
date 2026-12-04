@@ -140,8 +140,15 @@ export function renderCase(
     hintBtn.textContent = on ? "💡 Gợi ý: bật" : "💡 Gợi ý: tắt";
     hintBtn.classList.toggle("off", !on);
   };
+  // Taps and 💡 changes need a moment to resolve (the cube's state, the suggestion):
+  // they are applied one after another in the order they happened, so none undoes a later one.
+  let queue: Promise<void> = Promise.resolve();
+  const later = (work: () => Promise<void> | void) => {
+    queue = queue.then(work).catch((e) => console.warn(e));
+  };
   const suggest = () =>
-    void suggestion().then((s) => {
+    later(async () => {
+      const s = await suggestion();
       if (deps.store.hintOn()) setMarks(s);
     });
   hintBtn.onclick = () => {
@@ -149,12 +156,15 @@ export function renderCase(
     deps.store.setHintOn(on);
     paintHint();
     if (on) suggest();
-    else setMarks([]);
+    else later(() => setMarks([]));
   };
   paintHint();
   if (deps.store.hintOn()) suggest();
-  player.onPick((piece) =>
-    setMarks(marks.some((m) => samePiece(m, piece)) ? marks.filter((m) => !samePiece(m, piece)) : [...marks, piece]),
+  player.onPick((found) =>
+    later(async () => {
+      const piece = await found;
+      setMarks(marks.some((m) => samePiece(m, piece)) ? marks.filter((m) => !samePiece(m, piece)) : [...marks, piece]);
+    }),
   );
   cubeBox.append(viewBtn, mirrorBtn, hintBtn);
   viewBtn.onclick = () => player.resetView();

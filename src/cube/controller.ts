@@ -20,7 +20,8 @@ export type CaseController = {
   destroy(): void;
 };
 
-const TEMPO = 1; // timeline at tempo 1: quarter/half turn 1000 ms, double turn 1500 ms (cubing defaults)
+/** The 3D player's tempoScale; move timings and busy() follow it. */
+export const TEMPO = 1; // timeline at tempo 1: quarter/half turn 1000 ms, double turn 1500 ms (cubing defaults)
 export const moveMs = (m: Move) => (m.amount === 2 ? 1500 : 1000) / TEMPO;
 const GAP_MS = 250;
 

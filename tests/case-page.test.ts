@@ -9,14 +9,14 @@ type FakePlayer = {
   plays: ({ to?: number } | undefined)[];
   marks: PieceRef[][];
   fire(i: number, still?: boolean): void;
-  pick(p: PieceRef): void;
+  pick(p: PieceRef | Promise<PieceRef>): void;
 };
 const g = globalThis as unknown as { __player: FakePlayer };
 
 vi.mock("../src/cube/player", () => ({
   mountCasePlayer: (_host: HTMLElement, opts: { alg: string }) => {
     const listeners: ((i: number, m: Move | null) => void)[] = [];
-    const picks: ((p: PieceRef) => void)[] = [];
+    const picks: ((p: Promise<PieceRef>) => void)[] = [];
     let i = 0;
     const p = {
       moves: parseAlg(opts.alg),
@@ -33,14 +33,14 @@ vi.mock("../src/cube/player", () => ({
       resetView() {},
       setMirror() {},
       setMarks: (m: PieceRef[]) => void p.marks.push(m),
-      onPick: (cb: (p: PieceRef) => void) => void picks.push(cb),
+      onPick: (cb: (p: Promise<PieceRef>) => void) => void picks.push(cb),
       destroy() {},
       fire(n: number, still = false) {
         i = n;
         for (const l of listeners) l(n, n && !still ? p.moves[n - 1] : null);
       },
-      pick(piece: PieceRef) {
-        for (const c of picks) c(piece);
+      pick(piece: PieceRef | Promise<PieceRef>) {
+        for (const c of picks) c(Promise.resolve(piece));
       },
     };
     (globalThis as unknown as { __player: unknown }).__player = p;
@@ -142,6 +142,7 @@ test("💡 on marks the suggestion, off clears it, and the choice is remembered 
   expect(player.marks.at(-1)).toEqual(expected);
   expect(store.hintOn()).toBe(true);
   pill.click();
+  await flush();
   expect(player.marks.at(-1)).toEqual([]);
   pill.click();
   await flush();
@@ -153,14 +154,17 @@ test("💡 on marks the suggestion, off clears it, and the choice is remembered 
   expect(g.__player.marks.at(-1)).toEqual(await suggestPieces(caseSetup(h.x), h.x.goal ?? h.s.goal));
 });
 
-test("a pick toggles that piece's mark", () => {
+test("a pick toggles that piece's mark", async () => {
   const { player } = open();
   const piece: PieceRef = { orbit: "CORNERS", index: 2 };
   player.pick(piece);
+  await flush();
   expect(player.marks.at(-1)).toEqual([piece]);
   player.pick({ orbit: "EDGES", index: 2 });
+  await flush();
   expect(player.marks.at(-1)).toEqual([piece, { orbit: "EDGES", index: 2 }]);
   player.pick(piece);
+  await flush();
   expect(player.marks.at(-1)).toEqual([{ orbit: "EDGES", index: 2 }]);
 });
 
@@ -175,4 +179,30 @@ test("the formula's last move is praised; reverse moves are spoken plainly", () 
 test("the ready panel counts the formula's moves, not the reverse ones", () => {
   const { root, n } = open("cfop", "T-perm");
   expect(root.querySelector(".big-notation")?.textContent).toBe(`${n} nước`);
+});
+
+test("a tap made while 💡 is still working out its suggestion is kept on top of it", async () => {
+  const { root, player, step, c } = open("cfop", "T-perm");
+  const extra: PieceRef = { orbit: "EDGES", index: 0 };
+  root.querySelector<HTMLButtonElement>(".hint-toggle")!.click();
+  player.pick(extra);
+  await flush();
+  await flush();
+  const expected = await suggestPieces(caseSetup(c), c.goal ?? step.goal);
+  expect(expected).not.toContainEqual(extra);
+  expect(player.marks.at(-1)).toEqual([...expected, extra]);
+});
+
+test("a tap still being looked up when 💡 is turned off does not come back after the clear", async () => {
+  const { root, player } = open("cfop", "T-perm");
+  const pill = root.querySelector<HTMLButtonElement>(".hint-toggle")!;
+  pill.click();
+  await flush();
+  let found!: (p: PieceRef) => void;
+  player.pick(new Promise<PieceRef>((r) => (found = r)));
+  pill.click();
+  found({ orbit: "EDGES", index: 0 });
+  await flush();
+  await flush();
+  expect(player.marks.at(-1)).toEqual([]);
 });

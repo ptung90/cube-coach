@@ -2,7 +2,7 @@ import { TwistyPlayer } from "cubing/twisty";
 import { ORIENT } from "./orient";
 import { buildMask, type Focus } from "./mask";
 import { parseAlg, type Move } from "./moves";
-import { createCaseController, type CaseController } from "./controller";
+import { createCaseController, TEMPO, type CaseController } from "./controller";
 import { VIEW } from "./thumb";
 import { addMirrors } from "./mirrors";
 import { cubeScale, puzzleId, type CubeKind } from "./kind";
@@ -23,7 +23,7 @@ export type CasePlayer = CaseController & {
   /** Dim every piece but these (none: the step's own look). */
   setMarks(marked: PieceRef[]): void;
   /** A tap on a piece of the cube (not a drag, not while a move is animating). */
-  onPick(cb: (piece: PieceRef) => void): void;
+  onPick(cb: (piece: Promise<PieceRef>) => void): void;
 };
 
 /** Mounts a large 3D cube in `host` and returns a controller that drives it. */
@@ -40,7 +40,8 @@ export function mountCasePlayer(host: HTMLElement, opts: { setup: string; alg: s
     hintFacelets: "none",
     // Mirror: a second cube seen from behind shows the back, left and bottom faces.
     backView: "none",
-    tempoScale: 1,
+    // The same tempo the move timings (and busy) assume.
+    tempoScale: TEMPO,
     cameraLatitude: VIEW.latitude,
     cameraLongitude: VIEW.longitude,
     cameraLatitudeLimit: 50,
@@ -88,13 +89,14 @@ export function mountCasePlayer(host: HTMLElement, opts: { setup: string; alg: s
     },
   });
 
-  const pickers: ((piece: PieceRef) => void)[] = [];
+  const pickers: ((piece: Promise<PieceRef>) => void)[] = [];
   let removePicker: (() => void) | null = null;
   let dead = false;
-  void attachPicker(player, cube, async (hit) => {
+  // Reported at once (so the page keeps taps in order); the piece itself needs the cube's state.
+  void attachPicker(player, cube, (hit) => {
     if (controller.busy()) return;
-    const p = await applyFromStart(`${opts.setup} ${shown.setupMoves} ${shown.animate ?? ""}`.trim(), cube);
-    const piece = pieceAtSlot(p, hit);
+    const at = `${opts.setup} ${shown.setupMoves} ${shown.animate ?? ""}`.trim();
+    const piece = applyFromStart(at, cube).then((p) => pieceAtSlot(p, hit));
     for (const cb of pickers) cb(piece);
   })
     .then((remove) => (dead ? remove() : (removePicker = remove)))
