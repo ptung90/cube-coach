@@ -8,7 +8,7 @@ type FakePlayer = {
   moves: Move[];
   plays: ({ to?: number } | undefined)[];
   marks: PieceRef[][];
-  fire(i: number): void;
+  fire(i: number, still?: boolean): void;
   pick(p: PieceRef): void;
 };
 const g = globalThis as unknown as { __player: FakePlayer };
@@ -35,9 +35,9 @@ vi.mock("../src/cube/player", () => ({
       setMarks: (m: PieceRef[]) => void p.marks.push(m),
       onPick: (cb: (p: PieceRef) => void) => void picks.push(cb),
       destroy() {},
-      fire(n: number) {
+      fire(n: number, still = false) {
         i = n;
-        for (const l of listeners) l(n, n ? p.moves[n - 1] : null);
+        for (const l of listeners) l(n, n && !still ? p.moves[n - 1] : null);
       },
       pick(piece: PieceRef) {
         for (const c of picks) c(piece);
@@ -53,6 +53,8 @@ const { renderCase } = await import("../src/screens/case");
 const { getLesson, caseSetup } = await import("../src/data/lesson");
 const { suggestPieces } = await import("../src/cube/marks");
 const { moveSay } = await import("../src/voice/phrases");
+const { moveLabelVi } = await import("../src/cube/moves");
+const { moveMs } = await import("../src/cube/controller");
 
 function makeDeps() {
   const store = createStore(null);
@@ -76,6 +78,7 @@ function open(method: "basic" | "cfop" = "basic", name?: string) {
   return { root, deps, store, speak, child, step, c, n: parseAlg(c.alg).length, player: g.__player };
 }
 const flush = () => new Promise((r) => setTimeout(r, 0));
+afterEach(() => vi.useRealTimers());
 const texts = (els: Iterable<Element>) => [...els].map((e) => e.textContent);
 
 test("reverse row shows the inverse formula after a ↩ Ngược label, locked until the formula is done", () => {
@@ -110,10 +113,18 @@ test("▶ inside the reverse row plays to 2n; at n it replays the formula", () =
   expect(player.plays.at(-1)?.to).toBe(n);
 });
 
-test("at 2n the panel says Về lại hình ban đầu and ⏭ is off", () => {
+test("the last reverse move shows its arrow, then the panel says Về lại hình ban đầu; ⏭ is off", async () => {
+  vi.useFakeTimers();
   const { root, player, n } = open();
   player.fire(2 * n);
+  const last = player.moves[2 * n - 1];
+  expect(root.querySelector(".big-label")?.textContent).toBe(moveLabelVi(last));
+  await vi.advanceTimersByTimeAsync(moveMs(last));
   expect(root.querySelector(".big-label")?.textContent).toBe("Về lại hình ban đầu");
+  player.fire(2 * n - 1, true);
+  player.fire(2 * n, true);
+  expect(root.querySelector(".big-label")?.textContent).toBe("Về lại hình ban đầu");
+  vi.useRealTimers();
   expect(root.querySelector<HTMLButtonElement>('[aria-label="Nước tiếp theo"]')!.disabled).toBe(true);
   player.fire(n);
   expect(root.querySelector<HTMLButtonElement>('[aria-label="Nước tiếp theo"]')!.disabled).toBe(false);

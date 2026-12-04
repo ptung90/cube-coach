@@ -5,6 +5,7 @@ import type { CubeKind, Method } from "../cube/kind";
 import { youSay } from "../address";
 import { findStep, findCase, caseSetup, caseKey, nextInCourse } from "../data/lesson";
 import { mountCasePlayer } from "../cube/player";
+import { moveMs } from "../cube/controller";
 import { moveArrow, moveLabelVi, parseAlg, type Move } from "../cube/moves";
 import { withReverse, playTarget } from "../cube/reverse";
 import { suggestPieces, samePiece } from "../cube/marks";
@@ -185,11 +186,19 @@ export function renderCase(
       ch.classList.toggle("done", k < i);
       ch.classList.toggle("current", k === i - 1);
     });
-    if (i === 2 * n) {
+    const backHome = () => {
       bigArrow.textContent = "🔁";
       bigLabel.textContent = "Về lại hình ban đầu";
       bigNote.textContent = `${n} nước ngược`;
-    } else if (animated) showMove(animated);
+    };
+    if (i === 2 * n && animated) {
+      // The last reverse move shows like any other; once it has turned, the case is back.
+      showMove(animated);
+      setTimeout(() => {
+        if (player.index() === 2 * n) backHome();
+      }, moveMs(animated));
+    } else if (i === 2 * n) backHome();
+    else if (animated) showMove(animated);
     else if (i === 0) {
       bigArrow.textContent = "👀";
       bigLabel.textContent = "Sẵn sàng";

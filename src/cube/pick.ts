@@ -18,6 +18,9 @@ const CORNER_SLOTS: Vec[] = [
   [1, -1, 1], [-1, -1, 1], [-1, -1, -1], [1, -1, -1], // DRF DFL DLB DBR
 ];
 
+/** The 3×3's centres and core: a ray that reaches them stops there (centres cannot be marked). */
+const BLOCKERS: Vec[] = [[0, 1, 0], [0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 0, 0]];
+
 /** Slot centres in slot steps: −1/0/+1 on the 3×3, ±0.5 on the 2×2 (corners only). */
 export function slotCentres(cube: CubeKind): (SlotHit & { pos: Vec })[] {
   if (cube === "2x2") return CORNER_SLOTS.map((p, slot) => ({ orbit: "CORNERS", slot, pos: p.map((v) => v / 2) as Vec }));
@@ -45,18 +48,27 @@ const PICK_LAYER = 2;
 /** Invisible boxes on every slot; a tap on the cube reports the slot under the finger. Returns a remover. */
 export async function attachPicker(player: TwistyPlayer, cube: CubeKind, onSlot: (hit: SlotHit) => void): Promise<() => void> {
   const puzzle = (await player.experimentalCurrentThreeJSPuzzleObject()) as Object3D;
-  const vantage = [...(await player.experimentalCurrentVantages())][0];
+  // The 3D view may not have its vantage yet (see mirrors.ts): wait for it.
+  let vantage = [...(await player.experimentalCurrentVantages())][0];
+  while (!vantage) {
+    await new Promise((r) => setTimeout(r, 50));
+    vantage = [...(await player.experimentalCurrentVantages())][0];
+  }
   const camera = await vantage.camera();
   const step = STEP[cube];
   const geometry = new BoxGeometry(step, step, step);
   const material = new MeshBasicMaterial();
-  const boxes = slotCentres(cube).map((s) => {
+  const makeBox = (pos: Vec, hit: SlotHit | null) => {
     const box = new Mesh(geometry, material);
-    box.position.set(s.pos[0] * step, s.pos[1] * step, s.pos[2] * step);
+    box.position.set(pos[0] * step, pos[1] * step, pos[2] * step);
     box.layers.set(PICK_LAYER);
-    box.userData.hit = { orbit: s.orbit, slot: s.slot } satisfies SlotHit;
+    box.userData.hit = hit;
     return box;
-  });
+  };
+  const boxes = [
+    ...slotCentres(cube).map((s) => makeBox(s.pos, { orbit: s.orbit, slot: s.slot })),
+    ...(cube === "3x3" ? BLOCKERS.map((pos) => makeBox(pos, null)) : []),
+  ];
   puzzle.add(...boxes);
 
   const ray = new Raycaster();
@@ -74,7 +86,8 @@ export async function attachPicker(player: TwistyPlayer, cube: CubeKind, onSlot:
     puzzle.updateMatrixWorld();
     ray.setFromCamera(ndc, camera);
     const hit = ray.intersectObjects(boxes, false)[0];
-    if (hit) onSlot(hit.object.userData.hit as SlotHit);
+    const slot = hit?.object.userData.hit as SlotHit | null | undefined;
+    if (slot) onSlot(slot);
   };
   player.addEventListener("pointerdown", onDown);
   player.addEventListener("pointerup", onUp);

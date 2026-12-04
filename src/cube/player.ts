@@ -96,7 +96,9 @@ export function mountCasePlayer(host: HTMLElement, opts: { setup: string; alg: s
     const p = await applyFromStart(`${opts.setup} ${shown.setupMoves} ${shown.animate ?? ""}`.trim(), cube);
     const piece = pieceAtSlot(p, hit);
     for (const cb of pickers) cb(piece);
-  }).then((remove) => (dead ? remove() : (removePicker = remove)));
+  })
+    .then((remove) => (dead ? remove() : (removePicker = remove)))
+    .catch((e) => console.warn("Tapping pieces is unavailable:", e));
 
   return {
     ...controller,
