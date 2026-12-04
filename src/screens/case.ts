@@ -5,7 +5,10 @@ import type { CubeKind, Method } from "../cube/kind";
 import { youSay } from "../address";
 import { findStep, findCase, caseSetup, caseKey, nextInCourse } from "../data/lesson";
 import { mountCasePlayer } from "../cube/player";
-import { moveArrow, moveLabelVi, type Move } from "../cube/moves";
+import { moveArrow, moveLabelVi, parseAlg, type Move } from "../cube/moves";
+import { withReverse, playTarget } from "../cube/reverse";
+import { suggestPieces, samePiece } from "../cube/marks";
+import type { PieceRef } from "../cube/pieces";
 import { stepSideNote, PRAISE, caseHold, caseIntro, moveSay, repeatIntro } from "../voice/phrases";
 
 export function renderCase(
@@ -34,8 +37,11 @@ export function renderCase(
   const bigNote = el("span", { class: "big-notation" });
   const now = el("div", { class: "now" }, bigArrow, el("span", { class: "now-text" }, bigLabel, bigNote));
 
+  // The formula, then its inverse: played to the end, the cube shows the case picture again.
+  const n = parseAlg(c.alg).length;
   const strip = el("div", { class: "strip" });
-  const chips: HTMLElement[] = [];
+  const stripRev = el("div", { class: "strip strip-reverse locked" }, el("span", { class: "strip-label" }, "↩ Ngược"));
+  const chips: HTMLButtonElement[] = [];
 
   const prevBtn = el("button", { class: "ctl", ariaLabel: "Lùi một nước" }, "⏮");
   const nextBtn = el("button", { class: "ctl ctl-main", ariaLabel: "Nước tiếp theo" }, "⏭");
@@ -98,6 +104,7 @@ export function renderCase(
         c.note ? el("p", { class: "hint note" }, c.note) : null,
         now,
         strip,
+        stripRev,
         el("div", { class: "controls" }, prevBtn, nextBtn, playBtn, resetBtn),
         method === "cfop" ? null : nextCaseBtn,
         starBtn,
@@ -105,7 +112,7 @@ export function renderCase(
     ),
   );
 
-  const player = mountCasePlayer(cubeBox, { setup: caseSetup(c), alg: c.alg, focus: step.focus, mirror: deps.store.mirrorOn(), cube });
+  const player = mountCasePlayer(cubeBox, { setup: caseSetup(c), alg: withReverse(c.alg), focus: step.focus, mirror: deps.store.mirrorOn(), cube });
   const mirrorBtn = el("button", { class: "pill mirror-toggle" });
   const paintMirror = () => {
     const on = deps.store.mirrorOn();
@@ -119,13 +126,44 @@ export function renderCase(
     paintMirror();
   };
   paintMirror();
-  cubeBox.append(viewBtn, mirrorBtn);
+  // Marked pieces keep their colour, the rest of the cube is dimmed; 💡 marks the ones worth following.
+  let marks: PieceRef[] = [];
+  const setMarks = (m: PieceRef[]) => {
+    marks = m;
+    player.setMarks(marks);
+  };
+  const suggestion = () => suggestPieces(caseSetup(c), c.goal ?? step.goal, cube);
+  const hintBtn = el("button", { class: "pill hint-toggle" });
+  const paintHint = () => {
+    const on = deps.store.hintOn();
+    hintBtn.textContent = on ? "💡 Gợi ý: bật" : "💡 Gợi ý: tắt";
+    hintBtn.classList.toggle("off", !on);
+  };
+  const suggest = () =>
+    void suggestion().then((s) => {
+      if (deps.store.hintOn()) setMarks(s);
+    });
+  hintBtn.onclick = () => {
+    const on = !deps.store.hintOn();
+    deps.store.setHintOn(on);
+    paintHint();
+    if (on) suggest();
+    else setMarks([]);
+  };
+  paintHint();
+  if (deps.store.hintOn()) suggest();
+  player.onPick((piece) =>
+    setMarks(marks.some((m) => samePiece(m, piece)) ? marks.filter((m) => !samePiece(m, piece)) : [...marks, piece]),
+  );
+  cubeBox.append(viewBtn, mirrorBtn, hintBtn);
   viewBtn.onclick = () => player.resetView();
 
   // Move strip, grouped by the repeat unit when there is one.
   const unitLen = c.repeat ? c.repeat.unit.trim().split(/\s+/).length : 0;
   player.moves.forEach((m, i) => {
-    if (unitLen && i > 0 && i % unitLen === 0) strip.append(el("span", { class: "strip-sep" }));
+    const row = i < n ? strip : stripRev;
+    const k = i < n ? i : i - n;
+    if (unitLen && k > 0 && k % unitLen === 0) row.append(el("span", { class: "strip-sep" }));
     // Tap a move to go back to it and watch it again.
     const chip = el(
       "button",
@@ -133,7 +171,7 @@ export function renderCase(
       m.text,
     );
     chips.push(chip);
-    strip.append(chip);
+    row.append(chip);
   });
 
   const showMove = (m: Move) => {
@@ -147,22 +185,28 @@ export function renderCase(
       ch.classList.toggle("done", k < i);
       ch.classList.toggle("current", k === i - 1);
     });
-    if (animated) showMove(animated);
+    if (i === 2 * n) {
+      bigArrow.textContent = "🔁";
+      bigLabel.textContent = "Về lại hình ban đầu";
+      bigNote.textContent = `${n} nước ngược`;
+    } else if (animated) showMove(animated);
     else if (i === 0) {
       bigArrow.textContent = "👀";
       bigLabel.textContent = "Sẵn sàng";
       bigNote.textContent = `${player.moves.length} nước`;
     } else showMove(player.moves[i - 1]);
-    const done = i === player.moves.length;
-    now.classList.toggle("finished", done);
+    now.classList.toggle("finished", i === n);
     prevBtn.disabled = i === 0;
-    nextBtn.disabled = done;
-    if (nextCaseBtn) nextCaseBtn.hidden = !done;
+    nextBtn.disabled = i === player.moves.length;
+    // The reverse row opens once the formula is done.
+    stripRev.classList.toggle("locked", i < n);
+    chips.slice(n).forEach((ch) => (ch.disabled = i < n));
+    if (nextCaseBtn) nextCaseBtn.hidden = i < n;
   };
 
   player.onIndex((i, m) => {
     paint(i, m);
-    if (m) say(moveSay(m, i === player.moves.length));
+    if (m) say(moveSay(m, i === n));
   });
   paint(0, null);
 
@@ -175,7 +219,8 @@ export function renderCase(
   nextBtn.onclick = () => player.next(intro());
   prevBtn.onclick = () => player.prev();
   resetBtn.onclick = () => player.reset();
-  playBtn.onclick = () => void player.playAll(intro());
+  // ▶ plays to the end of the row the cube is in (the formula, or the rest of the reverse row).
+  playBtn.onclick = () => void player.playAll({ ...intro(), to: playTarget(player.index(), n) });
 
   say(caseIntro(c));
   return () => player.destroy();

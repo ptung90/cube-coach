@@ -17,6 +17,9 @@ vi.mock("../src/cube/player", () => ({
     playAll: async () => {},
     resetView: () => {},
     setMirror: () => {},
+    setMarks: () => {},
+    onPick: () => {},
+    busy: () => false,
     destroy: () => {},
   }),
 }));

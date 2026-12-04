@@ -255,3 +255,11 @@ button.intro-thumb { background: var(--bg, transparent); box-shadow: var(--shado
 }
 .step-bar-steps button { font-size: 16px; font-weight: 700; }
 .step-bar button.on { background: var(--accent); color: var(--accent-ink); }
+
+/* Reverse formula row: greyed until the formula has been played to the end. */
+.strip-reverse { margin-top: -6px; }
+.strip-label { font-size: 18px; font-weight: 800; color: var(--muted); margin-right: 4px; }
+.strip-reverse.locked { opacity: 0.45; }
+/* 💡 marks the pieces worth following. */
+.hint-toggle { position: absolute; left: 12px; top: 12px; }
+.hint-toggle.off { background: #ece6f5; color: var(--muted); }
