@@ -16,6 +16,9 @@ export type Store = {
   /** Show the hidden faces (back, left, bottom) floating next to the big cube. */
   mirrorOn(): boolean;
   setMirrorOn(on: boolean): void;
+  /** 💡 on the case page: mark the pieces worth following (off until turned on). */
+  hintOn(): boolean;
+  setHintOn(on: boolean): void;
   /** The cube this person used last (3×3 until they pick the 2×2). */
   lastCube(childId: string): CubeKind;
   setLastCube(childId: string, cube: CubeKind): void;
@@ -27,7 +30,7 @@ export type Store = {
 type Data = {
   children: Child[];
   learned: Record<string, string[]>;
-  settings?: { sound?: boolean; mirror?: boolean };
+  settings?: { sound?: boolean; mirror?: boolean; hint?: boolean };
   lastCube?: Record<string, CubeKind>;
   lastMethod?: Record<string, Method>;
 };
@@ -102,6 +105,11 @@ export function createStore(storage: Storage | null): Store {
     mirrorOn: () => data.settings?.mirror !== false,
     setMirrorOn(on) {
       data.settings = { ...data.settings, mirror: on };
+      save();
+    },
+    hintOn: () => data.settings?.hint === true,
+    setHintOn(on) {
+      data.settings = { ...data.settings, hint: on };
       save();
     },
     lastCube: (childId) => (data.lastCube?.[childId] === "2x2" ? "2x2" : "3x3"),

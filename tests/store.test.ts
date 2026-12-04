@@ -164,3 +164,12 @@ test("lastMethod remembers CFOP đủ", () => {
   a.setLastMethod(bin.id, "cfop");
   expect(createStore(s).lastMethod(bin.id)).toBe("cfop");
 });
+
+test("hint is off by default and is remembered", () => {
+  const s = new MemStorage();
+  const st = createStore(s);
+  expect(st.hintOn()).toBe(false);
+  st.setHintOn(true);
+  expect(createStore(s).hintOn()).toBe(true);
+  expect(createStore(s).mirrorOn()).toBe(true);
+});
