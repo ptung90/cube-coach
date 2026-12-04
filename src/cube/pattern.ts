@@ -24,9 +24,9 @@ export async function applyFromStart(alg: string, cube: CubeKind = "3x3"): Promi
   return kp.defaultPattern().applyAlg(`${ORIENT} ${alg}`.trim());
 }
 
-const TOP_POSITIONS = [0, 1, 2, 3]; // U-layer positions for EDGES and CORNERS
+export const TOP_POSITIONS = [0, 1, 2, 3]; // U-layer positions for EDGES and CORNERS
 
-function locate(p: KPattern, ref: PieceRef) {
+export function locate(p: KPattern, ref: PieceRef) {
   const d = p.patternData[ref.orbit];
   const pos = d.pieces.indexOf(ref.index);
   return { pos, ori: d.orientation[pos] };
