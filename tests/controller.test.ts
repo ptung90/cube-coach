@@ -72,3 +72,34 @@ test("jumpTo cancels a running playAll and shows the chosen move", async () => {
   expect(c.index()).toBe(3);
   expect(shown.at(-1)).toEqual({ setupMoves: "R U", animate: "R'" });
 });
+
+test("playAll({to}) stops at to", async () => {
+  const { view } = fakeView();
+  const c = createCaseController(parseAlg("R U R' U' U R U' R'"), view);
+  void c.playAll({ to: 4 });
+  await vi.advanceTimersByTimeAsync(20000);
+  expect(c.index()).toBe(4);
+});
+
+test("playAll({to}) from index >= to starts again at 0", async () => {
+  const { view, shown } = fakeView();
+  const c = createCaseController(parseAlg("R U R' U' U R U' R'"), view);
+  c.jumpTo(6);
+  shown.length = 0;
+  void c.playAll({ to: 4 });
+  await vi.advanceTimersByTimeAsync(20000);
+  expect(shown[0]).toEqual({ setupMoves: "", animate: null });
+  expect(c.index()).toBe(4);
+});
+
+test("busy() is true during an animated move and false after it", async () => {
+  const { view } = fakeView();
+  const c = createCaseController(parseAlg("R U"), view);
+  expect(c.busy()).toBe(false);
+  c.next();
+  expect(c.busy()).toBe(true);
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(c.busy()).toBe(false);
+  c.prev();
+  expect(c.busy()).toBe(false);
+});

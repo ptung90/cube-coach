@@ -12,7 +12,10 @@ export type CaseController = {
   reset(): void;
   /** Jump to move n (1-based) and replay it; 0 = start. */
   jumpTo(n: number): void;
-  playAll(opts?: { introMs?: number }): Promise<void>;
+  /** Play up to move `to` (default: all); from `to` or beyond it starts again at 0. */
+  playAll(opts?: { introMs?: number; to?: number }): Promise<void>;
+  /** A move is animating right now. */
+  busy(): boolean;
   onIndex(cb: (i: number, animated: Move | null) => void): void;
   destroy(): void;
 };
@@ -30,6 +33,7 @@ export function createCaseController(moves: Move[], view: View): CaseController 
   const listeners: ((i: number, m: Move | null) => void)[] = [];
   let run = 0;
   let dead = false;
+  let busyUntil = 0;
 
   const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
   const alive = (my: number) => !dead && my === run;
@@ -39,6 +43,7 @@ export function createCaseController(moves: Move[], view: View): CaseController 
     view.resetView();
     view.show(cmd);
     const animated = cmd.animate ? moves[stepper.index() - 1] : null;
+    busyUntil = animated ? Date.now() + moveMs(animated) : 0;
     for (const l of listeners) l(stepper.index(), animated);
   };
 
@@ -72,13 +77,15 @@ export function createCaseController(moves: Move[], view: View): CaseController 
         await sleep(opts.introMs);
         if (!alive(my)) return;
       }
-      if (!stepper.canNext()) show(stepper.reset());
-      while (stepper.canNext() && alive(my)) {
+      const to = Math.min(opts?.to ?? moves.length, moves.length);
+      if (stepper.index() >= to) show(stepper.reset());
+      while (stepper.index() < to && alive(my)) {
         const m = moves[stepper.index()];
         show(stepper.next()!);
         await sleep(moveMs(m) + GAP_MS);
       }
     },
+    busy: () => Date.now() < busyUntil,
     onIndex: (cb) => void listeners.push(cb),
     destroy() {
       dead = true;
