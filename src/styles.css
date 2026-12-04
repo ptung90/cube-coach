@@ -263,3 +263,7 @@ button.intro-thumb { background: var(--bg, transparent); box-shadow: var(--shado
 /* 💡 marks the pieces worth following. */
 .hint-toggle { position: absolute; left: 12px; top: 12px; }
 .hint-toggle.off { background: #ece6f5; color: var(--muted); }
+/* Phones: the three pills on the cube are smaller so "Gương" and "Về góc chuẩn" fit side by side. */
+@media (max-width: 480px) {
+  .case-cube-box .pill { font-size: 16px; padding: 8px 12px; }
+}

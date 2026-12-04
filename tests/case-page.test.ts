@@ -160,3 +160,8 @@ test("the formula's last move is praised; reverse moves are spoken plainly", () 
   player.fire(2 * n);
   expect(speak).toHaveBeenLastCalledWith(moveSay(player.moves[2 * n - 1], false));
 });
+
+test("the ready panel counts the formula's moves, not the reverse ones", () => {
+  const { root, n } = open("cfop", "T-perm");
+  expect(root.querySelector(".big-notation")?.textContent).toBe(`${n} nước`);
+});

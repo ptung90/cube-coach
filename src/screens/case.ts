@@ -193,7 +193,7 @@ export function renderCase(
     else if (i === 0) {
       bigArrow.textContent = "👀";
       bigLabel.textContent = "Sẵn sàng";
-      bigNote.textContent = `${player.moves.length} nước`;
+      bigNote.textContent = `${n} nước`;
     } else showMove(player.moves[i - 1]);
     now.classList.toggle("finished", i === n);
     prevBtn.disabled = i === 0;
